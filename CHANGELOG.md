@@ -1,0 +1,72 @@
+# Changelog
+
+## 2026-08-11
+
+- Implementado `Fantasma da Sua Run`, modo alternativo completo no qual o jogador compra mutações para um enxame automático e tenta atravessar a melhor build registrada em até sete minutos.
+- Gerada uma referência reproduzível a partir da run 61 do benchmark, com placar `4,24e+100`, potência ofensiva `1,65e+73`, 15 chefes, 24 portais e 12 espelhos; o jogo sempre escolhe o maior placar entre essa referência e o snapshot persistido.
+- Adicionado catálogo independente de 27 cartas de Invasão, incluindo cinco `APEX`, rotas de crescimento composto, duplicação, mitose, incubação, fusão, Nêmesis, portais profundos e sabotagem da defesa.
+- Adicionados economia de Biomassa por avanço, dano absorvido e quase-ruptura; compras com custo exponencial; evolução extra nos níveis 3 e 6; limite físico agregado de 180 criaturas.
+- O Fantasma reproduz alcance, cadência visual, projéteis, perfuração, corrente, área, crítico, execução, Plasma, Orbital, Reversão Temporal, portais e espelhos da build, com DPS normalizado para preservar um desafio rompível.
+- Adicionados menu de modo, HUD e resultado próprios, régua invertida, efeitos/áudio de ruptura, Nêmesis e mutação, snapshot de recorde e checkpoints de persistência durante drafts.
+- Balanceamento automatizado de 24 invasões: 12/12 rotas estratégicas e 8/12 escolhas aleatórias romperam a referência, com mediana de 2min56s e falhas alcançando o limite de sete minutos.
+- Adicionado analisador estatístico das 54 cartas com 648 runs pareadas, ranking independente de impacto total na run e multiplicador ofensivo, relatório Markdown e dados JSON reproduzíveis.
+- Chefes agora adaptam a vida ao dano bruto antes do overkill e ao DPS estimado de toda a build, mirando 180 a 260 unidades de percurso; materialização de 0,8 s garante entrada visível e o HUD mostra distância e fator de adaptação.
+- Adicionadas sete patentes de pontuação de `LENDARIO` a `TRANSFINITO`, apresentação sem pausa e recorde pessoal persistido em `user://progress.cfg`.
+- Implementado ciclo tardio de chefes: convergência de até vinte inimigos, núcleo e partes destruíveis, três fases, adaptação limitada ao dano recente e quatro recompensas mecânicas automáticas.
+- Geradas e integradas quatro artes originais pixel LCD com transparência para Leviatã, Medusa, Olho e Serpente; os prompts reproduzíveis estão em `docs/prompts/BOSSES_PIXEL_LCD.md`.
+- Adicionados HUD de chefe, scanlines, distorção, pirotecnia, câmera lenta e oito novas assinaturas procedurais para patente, recorde e interações de chefe.
+- Adicionado seletor `8X`, disponível desde o draft inicial e preservado entre reinícios.
+- Portais e espelhos agora permanecem até o fim da run, ocupam grades sem sobreposição e convertem gatilhos excedentes em níveis de sobrecarga.
+- Tríade Dimensional agora abre um portal por nível a cada 22 abates; limites visuais ampliados para 24 portais e 12 espelhos.
+- Espelho da Ganância passou a descarregar energia sem destruir a construção.
+- Projéteis agregados receberam cores distintas e aumentos de multitiro ativam feedback cromático audiovisual.
+- Adicionado limiar apocalíptico em 1 bilhão de pontos com `x64`, seguido por seis cartas exclusivas de recompensa extrema e risco inimigo transparente.
+- Vida, defesa, velocidade e escudo concedidos por cartas de risco passam a afetar também inimigos já presentes no corredor.
+- Adicionada pressão reativa baseada em cartas e carga de construções; lote de 24 seeds ficou com mediana de 5min53s e quatro sobreviventes em 10 minutos.
+- Removida a imagem de moldura atrás do placar e da sequência.
+- Corrigida a formatação de ordens acima dos sufixos conhecidos para notação científica.
+- Validado por 176 checks de regras, 23 checks de cena/velocidade, smoke, lote de balanceamento, benchmark de 64 seeds com 21 chefes derrotados e capturas gráficas de chefe/patente.
+
+## 2026-08-10
+
+- Criada a vertical slice inicial em Godot 4.6.
+- Implementados corredor contínuo, pistola automática, morte por contato, dificuldade temporal e elites.
+- Implementados pontuação por abate, sequência de dois segundos, multiplicador ilimitado e marcos crescentes.
+- Implementado draft data-driven com duas sinergias, uma alternativa e acúmulo infinito.
+- Implementada interface holográfica, placar, progresso, build, tela de resultado e visual agregado de tiros.
+- Adicionados testes de regras, simulação automática e captura da interface.
+- Curva calibrada por 24 runs: mediana de 7min35s, média de 24,92 cartas e duas sobrevivências de 10 minutos.
+- Benchmark híbrido comprovou placar de 1.244.122.463 em 9min26s.
+- Corrigido `run.bat`: remove a barra final do caminho antes de chamar o Godot e repassa argumentos. Validado pela abertura de uma janela responsiva `Sobrecarga Infinita (DEBUG)` usando exatamente o launcher do DevManager.
+- Adicionados alcance base 540, teto 760 e zona inicial invulneravel, impedindo mortes antes de os inimigos entrarem visualmente no corredor. A Matriz de Aquisicao tornou alcance um atributo de build.
+- Adicionado som de disparo procedural com pool de seis players, variacao por intensidade e limite de frequencia para alta cadencia.
+- Revalidado por 36 checks, captura grafica com audio, smoke de 7min34s e 24 runs com mediana de 7min03s.
+- Adicionada régua ao corredor com marcas 0/250/500/750/1000 e linha do alcance atual.
+- Implementados cinco arquétipos: básico, batedor, casulo que se divide, portador de escudo e regenerador; elites agora podem modificar qualquer um deles.
+- Velocidade inimiga passa a crescer 2% por nível até o teto de 48%, enquanto vida e defesa recebem pressão adicional após o nível 10.
+- Catálogo ampliado de 19 para 25 upgrades, com seis cartas lendárias transformadoras liberadas conforme a progressão da run.
+- Balanceamento endurecido: 24 runs resultaram em mediana de 5min12s e cinco sobreviventes aos 10 minutos; benchmark de placar atingiu 427.279.747.815.
+- Revalidado por 66 checks, smoke, lote de 24 seeds, benchmark de 64 seeds, inicialização headless e captura gráfica com áudio.
+- Adicionado seletor permanente `1X`/`2X`/`4X`, acessível desde o draft inicial. A opção acelera toda a simulação, permanece entre reinícios e foi validada por nove checks específicos e captura gráfica.
+- Criado módulo isolado em `scripts/audio`: quatro perfis de disparo, impactos por material/evento, escada tonal de combo, três camadas de música adaptativa, alerta de perigo e vozes substituíveis para OVERDRIVE, CHAIN REACTION e LEGENDARY.
+- Adicionados congelamento de impacto, tremor reduzido por velocidade, câmera lenta contextual e apresentação de tela inteira para cartas lendárias.
+- Adicionados Couraçado Modular, Reator Instável, Incubadora, Colosso de Estágios e Berserker; unidades iguais próximas podem se fundir depois do nível 12.
+- Adicionados Sobrecarga por abates rápidos, Banco de Excesso, Jackpot crítico e evoluções automáticas de cartas nos níveis 5 e 10.
+- Recalibrado por 24 runs: mediana de 5min59s, três sobreviventes aos 10 minutos e placar máximo de 62.086.608.197. Benchmark de score atingiu 400.700.838.041.
+- Validado por 90 checks de regras, 13 checks de velocidade/feedback, smoke, lote de balanceamento, benchmark, inicialização headless e quatro capturas gráficas.
+- Portador de Fase recalibrado para 40% de escudo, menos vida e defesa; alcance máximo ampliado de 760 para 900, preservando os 10% iniciais do corredor.
+- Marcos excedentes agora entram em fila. Drafts mantêm intervalo de 8 s em multiplicadores normais e 18 s a partir de `x64`; a música adaptativa continua durante escolhas intermediárias.
+- Catálogo ampliado para 28 cartas com Lança de Plasma Transversal, Martelo Orbital e Reversão Temporal, três poderes automáticos que ignoram as regras normais de alcance.
+- Adicionados slam `x2` com multiplicador total, chamadas seletivas de dano crítico, arcos visuais de corrente, flash de tela e cinco temas cromáticos progressivos de placar/mapa.
+- Recalibrado por 24 runs: mediana de 5min55s, duas sobrevivências aos 10 minutos e média de 20,58 cartas. Smoke de 8min15s e benchmark de 13.629.617.761 pontos.
+- Validado por 108 checks de regras/áudio, 18 checks de velocidade/feedback, lote de balanceamento, benchmark, inicialização real e cinco capturas gráficas.
+- Catálogo ampliado de 28 para 48 cartas: 15 upgrades mecânicos e cinco Heroicas acima das Lendárias.
+- Implementados Câmara de Retorno, três gatilhos de portais, espelhos temporários/permanentes, crescimento de reflexão, quebra com liberação de tiros e cópia Heroica de poderes globais.
+- Implementados arcos elétricos multicamada, silhuetas em choque, Circuito Fechado e assinaturas sonoras de estalo, zumbido e impacto grave.
+- Adicionadas cartas fortes de economia, juros por sequência/overkill, carga por inimigos vivos, upgrades automáticos, proteção de sequência, perda gradual de patamar e execução de emergência.
+- Adicionado risco acumulável por quantidade e elites, com lotes agregados de até seis e teto físico de 180 inimigos ativos.
+- Heroicas agora usam draft exclusivo de três, requisitos independentes, limite de três por run, unicidade, evolução após 250 abates e apresentação com congelamento, dessaturação e rachaduras.
+- Música adaptativa ampliada de três para cinco camadas; módulo de áudio recebeu sons próprios de retorno, portais, espelhos, circuito, proteção e evolução Heroica.
+- Placar passou a continuar acima do antigo teto em notação compacta, eliminando transbordamento de `int64`.
+- Dificuldade infinita passou a reagir a upgrades automáticos em proporção inferior ao ganho do jogador; 24 runs resultaram em mediana de 5min48s e seis sobreviventes aos 10 minutos.
+- Validado por 146 checks de regras/áudio, 20 checks de cena/velocidade, smoke de 10 minutos, lote de 24 seeds, benchmark de 64 seeds e sete capturas gráficas.

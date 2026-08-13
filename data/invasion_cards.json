@@ -1,0 +1,373 @@
+[
+  {
+    "id": "doubling_horde",
+    "name": "Enxame de Duplicacao",
+    "description": "QUANTIDADE x2 e VIDA x1,25. Cada nova copia volta a participar das proximas duplicacoes.",
+    "rarity": "common",
+    "weight": 1.0,
+    "starter": true,
+    "tags": ["swarm", "spawn"],
+    "effects": [
+      {"stat": "spawn_multiplier", "op": "multiply", "value": 2.0},
+      {"stat": "hp_multiplier", "op": "multiply", "value": 1.25}
+    ]
+  },
+  {
+    "id": "transfinite_carapace",
+    "name": "Carapaca Transfinita",
+    "description": "VIDA x4 e +20% de armadura, mas velocidade x0,92.",
+    "rarity": "common",
+    "weight": 1.0,
+    "starter": true,
+    "tags": ["durability", "armor"],
+    "effects": [
+      {"stat": "hp_multiplier", "op": "multiply", "value": 4.0},
+      {"stat": "defense", "op": "add", "value": 0.20},
+      {"stat": "speed_multiplier", "op": "multiply", "value": 0.92}
+    ]
+  },
+  {
+    "id": "vector_stampede",
+    "name": "Estouro Vetorial",
+    "description": "VELOCIDADE x1,75 e quantidade x1,35, mas vida x0,85.",
+    "rarity": "rare",
+    "weight": 0.85,
+    "starter": true,
+    "tags": ["speed", "swarm"],
+    "effects": [
+      {"stat": "speed_multiplier", "op": "multiply", "value": 1.75},
+      {"stat": "spawn_multiplier", "op": "multiply", "value": 1.35},
+      {"stat": "hp_multiplier", "op": "multiply", "value": 0.85}
+    ]
+  },
+  {
+    "id": "spore_dividend",
+    "name": "Dividendo de Esporos",
+    "description": "BIOMASSA x2 e quantidade x1,35. Mortes deixam a proxima compra mais proxima.",
+    "rarity": "common",
+    "weight": 0.95,
+    "starter": true,
+    "tags": ["economy", "death", "swarm"],
+    "effects": [
+      {"stat": "biomass_multiplier", "op": "multiply", "value": 2.0},
+      {"stat": "spawn_multiplier", "op": "multiply", "value": 1.35}
+    ]
+  },
+  {
+    "id": "corpse_inheritance",
+    "name": "Heranca dos Cadaveres",
+    "description": "Cada morte aumenta permanentemente a vida das proximas criaturas em 2,2%. O crescimento e composto.",
+    "rarity": "rare",
+    "weight": 0.78,
+    "min_purchases": 1,
+    "tags": ["death", "growth", "durability"],
+    "effects": [
+      {"stat": "death_growth_per_death", "op": "add", "value": 0.022}
+    ]
+  },
+  {
+    "id": "phase_membrane",
+    "name": "Membrana de Fase",
+    "description": "Cada criatura ignora completamente o proximo impacto. Acumula impactos intocaveis.",
+    "rarity": "rare",
+    "weight": 0.76,
+    "min_purchases": 1,
+    "tags": ["phase", "durability"],
+    "effects": [
+      {"stat": "phase_hits", "op": "add", "value": 1.0},
+      {"stat": "speed_multiplier", "op": "multiply", "value": 0.96}
+    ]
+  },
+  {
+    "id": "fractal_mitosis",
+    "name": "Mitose Fractal",
+    "description": "Ao morrer, cada criatura se divide em +2 fragmentos com parte da vida acumulada.",
+    "rarity": "rare",
+    "weight": 0.74,
+    "min_purchases": 2,
+    "tags": ["split", "death", "swarm"],
+    "effects": [
+      {"stat": "split_count", "op": "add", "value": 2.0},
+      {"stat": "fragment_hp_ratio", "op": "add", "value": 0.12},
+      {"stat": "hp_multiplier", "op": "multiply", "value": 1.30}
+    ]
+  },
+  {
+    "id": "immortal_tissue",
+    "name": "Tecido Imortal",
+    "description": "VIDA x1,8 e regeneracao de +4% por segundo.",
+    "rarity": "common",
+    "weight": 0.88,
+    "min_purchases": 1,
+    "tags": ["regen", "durability"],
+    "effects": [
+      {"stat": "hp_multiplier", "op": "multiply", "value": 1.8},
+      {"stat": "regen_ratio", "op": "add", "value": 0.04}
+    ]
+  },
+  {
+    "id": "recursive_midpoint",
+    "name": "Horizonte Recursivo",
+    "description": "Ao cruzar metade do corredor, cada criatura cria uma copia. As copias tambem podem duplicar.",
+    "rarity": "legendary",
+    "weight": 0.58,
+    "min_purchases": 3,
+    "tags": ["recursion", "swarm", "distance"],
+    "effects": [
+      {"stat": "midpoint_duplication", "op": "add", "value": 1.0},
+      {"stat": "midpoint_child_ratio", "op": "add", "value": 0.22}
+    ]
+  },
+  {
+    "id": "living_incubator",
+    "name": "Incubadora Ambulante",
+    "description": "Criaturas matrizes geram +2 crias durante o avanco. Novas pilhas aceleram e ampliam a incubacao.",
+    "rarity": "rare",
+    "weight": 0.68,
+    "min_purchases": 2,
+    "tags": ["incubation", "swarm", "growth"],
+    "effects": [
+      {"stat": "incubation_count", "op": "add", "value": 2.0},
+      {"stat": "incubation_interval", "op": "multiply", "value": 0.78}
+    ]
+  },
+  {
+    "id": "colossal_fusion",
+    "name": "Fusao de Mil Corpos",
+    "description": "A cada oito criaturas proximas, surge um Colosso com a vida combinada x2,5.",
+    "rarity": "rare",
+    "weight": 0.62,
+    "min_purchases": 3,
+    "tags": ["fusion", "colossus", "durability"],
+    "effects": [
+      {"stat": "fusion_threshold", "op": "set", "value": 8.0},
+      {"stat": "fusion_multiplier", "op": "add", "value": 1.5}
+    ]
+  },
+  {
+    "id": "portal_parasite",
+    "name": "Parasita de Portal",
+    "description": "15% das criaturas surgem no meio do corredor. Cada pilha aumenta chance e profundidade.",
+    "rarity": "legendary",
+    "weight": 0.54,
+    "min_purchases": 4,
+    "tags": ["portal", "distance", "sabotage"],
+    "effects": [
+      {"stat": "portal_spawn_chance", "op": "add", "value": 0.15},
+      {"stat": "portal_spawn_x", "op": "add", "value": 70.0},
+      {"stat": "hp_multiplier", "op": "multiply", "value": 1.35}
+    ]
+  },
+  {
+    "id": "ballistic_absorption",
+    "name": "Absorcao Balistica",
+    "description": "Escudo adicional igual a 100% da vida. Escudos quebrados geram Biomassa.",
+    "rarity": "rare",
+    "weight": 0.7,
+    "min_purchases": 2,
+    "tags": ["shield", "economy", "durability"],
+    "effects": [
+      {"stat": "shield_ratio", "op": "add", "value": 1.0},
+      {"stat": "shield_income_ratio", "op": "add", "value": 0.08}
+    ]
+  },
+  {
+    "id": "range_sabotage",
+    "name": "Nevoa de Aquisicao",
+    "description": "ALCANCE do Fantasma x0,82. As criaturas entram mais fundo antes do primeiro disparo.",
+    "rarity": "rare",
+    "weight": 0.62,
+    "min_purchases": 4,
+    "tags": ["sabotage", "range", "distance"],
+    "effects": [
+      {"stat": "ghost_range_multiplier", "op": "multiply", "value": 0.82}
+    ]
+  },
+  {
+    "id": "entropy_tax",
+    "name": "Imposto de Entropia",
+    "description": "DANO do Fantasma x0,72, mas cadencia dele x1,10. Reduz explosoes sem silenciar a pirotecnia.",
+    "rarity": "legendary",
+    "weight": 0.5,
+    "min_purchases": 5,
+    "tags": ["sabotage", "defense", "risk"],
+    "effects": [
+      {"stat": "ghost_damage_multiplier", "op": "multiply", "value": 0.72},
+      {"stat": "ghost_rate_multiplier", "op": "multiply", "value": 1.10}
+    ]
+  },
+  {
+    "id": "brink_harvest",
+    "name": "Colheita do Limiar",
+    "description": "Criaturas nos ultimos 15% geram Biomassa x4 e aceleram a proxima onda.",
+    "rarity": "common",
+    "weight": 0.78,
+    "min_purchases": 2,
+    "tags": ["economy", "distance", "speed"],
+    "effects": [
+      {"stat": "near_breach_bonus", "op": "multiply", "value": 4.0},
+      {"stat": "distance_income_multiplier", "op": "multiply", "value": 1.5}
+    ]
+  },
+  {
+    "id": "exponential_plague",
+    "name": "Praga Exponencial",
+    "description": "Cada morte concede +5% de vida composta e duplica a quantidade. RISCO: dano do Fantasma x1,35.",
+    "rarity": "legendary",
+    "weight": 0.46,
+    "min_purchases": 6,
+    "tags": ["death", "growth", "swarm", "risk"],
+    "effects": [
+      {"stat": "death_growth_per_death", "op": "add", "value": 0.05},
+      {"stat": "spawn_multiplier", "op": "multiply", "value": 2.0},
+      {"stat": "ghost_damage_multiplier", "op": "multiply", "value": 1.35}
+    ]
+  },
+  {
+    "id": "recursive_invasion",
+    "name": "Invasao Recursiva",
+    "description": "QUANTIDADE x2. Cada criatura cria +2 ecos ao cruzar metade do corredor.",
+    "rarity": "legendary",
+    "weight": 0.43,
+    "min_purchases": 7,
+    "tags": ["recursion", "swarm", "distance"],
+    "effects": [
+      {"stat": "spawn_multiplier", "op": "multiply", "value": 2.0},
+      {"stat": "midpoint_duplication", "op": "add", "value": 2.0},
+      {"stat": "midpoint_child_ratio", "op": "add", "value": 0.30}
+    ]
+  },
+  {
+    "id": "corpse_nemesis",
+    "name": "Liturgia do Nemesis",
+    "description": "A cada 30 mortes nasce um Nemesis com VIDA x25 e a massa das criaturas perdidas.",
+    "rarity": "legendary",
+    "weight": 0.44,
+    "min_purchases": 6,
+    "tags": ["nemesis", "death", "colossus"],
+    "effects": [
+      {"stat": "nemesis_interval", "op": "set", "value": 30.0},
+      {"stat": "nemesis_hp_multiplier", "op": "multiply", "value": 25.0}
+    ]
+  },
+  {
+    "id": "biological_time",
+    "name": "Tempo Biologico",
+    "description": "VELOCIDADE x3. RISCO: cadencia do Fantasma x1,5 e vida individual x0,8.",
+    "rarity": "legendary",
+    "weight": 0.42,
+    "min_purchases": 6,
+    "tags": ["speed", "risk", "time"],
+    "effects": [
+      {"stat": "speed_multiplier", "op": "multiply", "value": 3.0},
+      {"stat": "ghost_rate_multiplier", "op": "multiply", "value": 1.5},
+      {"stat": "hp_multiplier", "op": "multiply", "value": 0.8}
+    ]
+  },
+  {
+    "id": "dimensional_flood",
+    "name": "Diluvio Dimensional",
+    "description": "45% surgem por portais profundos e quantidade x2. RISCO: dano do Fantasma x1,35.",
+    "rarity": "legendary",
+    "weight": 0.38,
+    "min_purchases": 8,
+    "tags": ["portal", "swarm", "risk"],
+    "effects": [
+      {"stat": "portal_spawn_chance", "op": "add", "value": 0.45},
+      {"stat": "portal_spawn_x", "op": "set", "value": 650.0},
+      {"stat": "spawn_multiplier", "op": "multiply", "value": 2.0},
+      {"stat": "ghost_damage_multiplier", "op": "multiply", "value": 1.35}
+    ]
+  },
+  {
+    "id": "adaptive_apocalypse",
+    "name": "Apocalipse Adaptativo",
+    "description": "VIDA x10, escudo +100% e regeneracao +8%. RISCO: dano do Fantasma x1,25.",
+    "rarity": "legendary",
+    "weight": 0.36,
+    "min_purchases": 8,
+    "tags": ["durability", "shield", "regen", "risk"],
+    "effects": [
+      {"stat": "hp_multiplier", "op": "multiply", "value": 10.0},
+      {"stat": "shield_ratio", "op": "add", "value": 1.0},
+      {"stat": "regen_ratio", "op": "add", "value": 0.08},
+      {"stat": "ghost_damage_multiplier", "op": "multiply", "value": 1.25}
+    ]
+  },
+  {
+    "id": "infinite_legion",
+    "name": "Legiao Infinita",
+    "description": "APEX UNICA: QUANTIDADE x8, BIOMASSA x4 e cada morte concede +5% de vida composta.",
+    "rarity": "apex",
+    "weight": 0.22,
+    "min_purchases": 10,
+    "unique": true,
+    "tags": ["apex", "swarm", "economy", "death"],
+    "effects": [
+      {"stat": "spawn_multiplier", "op": "multiply", "value": 8.0},
+      {"stat": "biomass_multiplier", "op": "multiply", "value": 4.0},
+      {"stat": "death_growth_per_death", "op": "add", "value": 0.05}
+    ]
+  },
+  {
+    "id": "corpse_god",
+    "name": "Deus-Cadaver",
+    "description": "APEX UNICA: a cada 12 mortes nasce um Nemesis x100 que absorve toda a vida perdida.",
+    "rarity": "apex",
+    "weight": 0.20,
+    "min_purchases": 10,
+    "unique": true,
+    "tags": ["apex", "nemesis", "death", "colossus"],
+    "effects": [
+      {"stat": "nemesis_interval", "op": "set", "value": 12.0},
+      {"stat": "nemesis_hp_multiplier", "op": "multiply", "value": 100.0},
+      {"stat": "nemesis_death_absorption", "op": "set", "value": 1.0}
+    ]
+  },
+  {
+    "id": "defense_collapse",
+    "name": "Colapso da Defesa",
+    "description": "APEX UNICA: dano do Fantasma x0,20 e cadencia x0,50. RISCO: quantidade e vida atuais x0,50.",
+    "rarity": "apex",
+    "weight": 0.18,
+    "min_purchases": 11,
+    "unique": true,
+    "tags": ["apex", "sabotage", "defense"],
+    "effects": [
+      {"stat": "ghost_damage_multiplier", "op": "multiply", "value": 0.20},
+      {"stat": "ghost_rate_multiplier", "op": "multiply", "value": 0.50},
+      {"stat": "spawn_multiplier", "op": "multiply", "value": 0.50},
+      {"stat": "hp_multiplier", "op": "multiply", "value": 0.50}
+    ]
+  },
+  {
+    "id": "last_cell",
+    "name": "A Ultima Celula",
+    "description": "APEX UNICA: ao tocar os ultimos 10%, toda a especie recebe VIDA e VELOCIDADE x4 permanentemente.",
+    "rarity": "apex",
+    "weight": 0.20,
+    "min_purchases": 10,
+    "unique": true,
+    "tags": ["apex", "distance", "growth", "speed"],
+    "effects": [
+      {"stat": "near_breach_evolution", "op": "multiply", "value": 4.0},
+      {"stat": "revive_chance", "op": "add", "value": 0.35}
+    ]
+  },
+  {
+    "id": "horizon_devourer",
+    "name": "Devorador de Horizontes",
+    "description": "APEX UNICA: sequestra portais e espelhos do Fantasma; 80% do enxame nasce a 780. RISCO: dano inimigo x1,5.",
+    "rarity": "apex",
+    "weight": 0.17,
+    "min_purchases": 12,
+    "unique": true,
+    "tags": ["apex", "portal", "sabotage", "risk"],
+    "effects": [
+      {"stat": "ghost_construct_hijack", "op": "set", "value": 1.0},
+      {"stat": "portal_spawn_chance", "op": "set", "value": 0.80},
+      {"stat": "portal_spawn_x", "op": "set", "value": 780.0},
+      {"stat": "ghost_damage_multiplier", "op": "multiply", "value": 1.50}
+    ]
+  }
+]

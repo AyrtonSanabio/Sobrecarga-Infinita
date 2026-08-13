@@ -1,0 +1,833 @@
+[
+  {
+    "id": "cadence_overdrive",
+    "name": "Sobrecarga de Cadencia",
+    "description": "+28% de velocidade de ataque.",
+    "rarity": "common",
+    "weight": 1.0,
+    "starter": true,
+    "tags": ["speed", "projectile"],
+    "effects": [{"stat": "attack_rate", "op": "multiply", "value": 1.28}]
+  },
+  {
+    "id": "reinforced_barrel",
+    "name": "Cano Hipercomprimido",
+    "description": "+35% de dano por disparo.",
+    "rarity": "common",
+    "weight": 1.0,
+    "starter": true,
+    "tags": ["damage", "projectile"],
+    "effects": [{"stat": "damage", "op": "multiply", "value": 1.35}]
+  },
+  {
+    "id": "dual_chamber",
+    "name": "Camara Duplicadora",
+    "description": "+1 projetil por ataque, mas -18% de dano individual.",
+    "rarity": "rare",
+    "weight": 0.85,
+    "starter": true,
+    "tags": ["projectile", "multishot"],
+    "effects": [
+      {"stat": "projectiles", "op": "add", "value": 1.0},
+      {"stat": "damage", "op": "multiply", "value": 0.82}
+    ]
+  },
+  {
+    "id": "armor_piercing",
+    "name": "Municao Fura-Fila",
+    "description": "+1 alvo atravessado por cada rajada.",
+    "rarity": "common",
+    "weight": 0.9,
+    "starter": true,
+    "tags": ["projectile", "pierce"],
+    "effects": [{"stat": "pierce", "op": "add", "value": 1.0}]
+  },
+  {
+    "id": "micro_explosive",
+    "name": "Ogiva de Bolso",
+    "description": "+32 de alcance e +12% de dano em area.",
+    "rarity": "common",
+    "weight": 0.9,
+    "starter": true,
+    "tags": ["area", "damage"],
+    "effects": [
+      {"stat": "area_radius", "op": "add", "value": 32.0},
+      {"stat": "area_ratio", "op": "add", "value": 0.12}
+    ]
+  },
+  {
+    "id": "magnetic_ricochet",
+    "name": "Rebote Magnetico",
+    "description": "+1 ricochete e +5% de dano nos rebotes.",
+    "rarity": "rare",
+    "weight": 0.7,
+    "starter": true,
+    "tags": ["ricochet", "projectile"],
+    "effects": [
+      {"stat": "ricochet", "op": "add", "value": 1.0},
+      {"stat": "ricochet_ratio", "op": "add", "value": 0.05}
+    ]
+  },
+  {
+    "id": "tesla_capsule",
+    "name": "Capsula Tesla",
+    "description": "+1 salto eletrico e +7% de dano em corrente.",
+    "rarity": "rare",
+    "weight": 0.7,
+    "starter": true,
+    "tags": ["chain", "area"],
+    "effects": [
+      {"stat": "chain", "op": "add", "value": 1.0},
+      {"stat": "chain_ratio", "op": "add", "value": 0.07}
+    ]
+  },
+  {
+    "id": "critical_optics",
+    "name": "Otica de Ruptura",
+    "description": "+8% de chance de acerto critico.",
+    "rarity": "common",
+    "weight": 0.9,
+    "starter": true,
+    "tags": ["critical", "damage"],
+    "effects": [{"stat": "crit_chance", "op": "add", "value": 0.08}]
+  },
+  {
+    "id": "critical_core",
+    "name": "Nucleo de Impacto Critico",
+    "description": "+45% ao multiplicador de critico.",
+    "rarity": "rare",
+    "weight": 0.65,
+    "starter": false,
+    "tags": ["critical", "damage"],
+    "effects": [{"stat": "crit_multiplier", "op": "add", "value": 0.45}]
+  },
+  {
+    "id": "execution_protocol",
+    "name": "Protocolo de Execucao",
+    "description": "Executa alvos abaixo de +3% de vida.",
+    "rarity": "rare",
+    "weight": 0.65,
+    "starter": false,
+    "tags": ["execute", "damage"],
+    "effects": [{"stat": "execute_threshold", "op": "add", "value": 0.03}]
+  },
+  {
+    "id": "score_amplifier",
+    "name": "Amplificador de Placar",
+    "description": "+22% de pontos obtidos.",
+    "rarity": "common",
+    "weight": 0.8,
+    "starter": false,
+    "tags": ["score", "combo"],
+    "effects": [{"stat": "score_gain", "op": "multiply", "value": 1.22}]
+  },
+  {
+    "id": "combo_capacitor",
+    "name": "Capacitor de Sequencia",
+    "description": "+0,18 segundo para manter a sequencia.",
+    "rarity": "common",
+    "weight": 0.75,
+    "starter": false,
+    "tags": ["combo", "speed"],
+    "effects": [{"stat": "combo_timeout", "op": "add", "value": 0.18}]
+  },
+  {
+    "id": "chain_momentum",
+    "name": "Juros de Destruicao",
+    "description": "+18% ao valor do multiplicador de sequencia.",
+    "rarity": "rare",
+    "weight": 0.6,
+    "starter": false,
+    "tags": ["combo", "score"],
+    "effects": [{"stat": "combo_score_mult", "op": "multiply", "value": 1.18}]
+  },
+  {
+    "id": "overkill_recycler",
+    "name": "Reciclador de Excesso",
+    "description": "+12% do excesso de dano convertido em pontos.",
+    "rarity": "common",
+    "weight": 0.75,
+    "starter": false,
+    "tags": ["overkill", "score", "damage"],
+    "effects": [{"stat": "overkill_ratio", "op": "add", "value": 0.12}]
+  },
+  {
+    "id": "glass_accelerator",
+    "name": "Acelerador de Vidro",
+    "description": "+45% de cadencia, mas -12% de dano individual.",
+    "rarity": "rare",
+    "weight": 0.55,
+    "starter": false,
+    "tags": ["speed", "projectile"],
+    "effects": [
+      {"stat": "attack_rate", "op": "multiply", "value": 1.45},
+      {"stat": "damage", "op": "multiply", "value": 0.88}
+    ]
+  },
+  {
+    "id": "singularity_round",
+    "name": "Cartucho de Singularidade",
+    "description": "+80 de raio e +30% de dano em area, mas -20% de cadencia.",
+    "rarity": "legendary",
+    "weight": 0.35,
+    "min_cards": 5,
+    "starter": false,
+    "tags": ["area", "damage"],
+    "effects": [
+      {"stat": "area_radius", "op": "add", "value": 80.0},
+      {"stat": "area_ratio", "op": "add", "value": 0.30},
+      {"stat": "attack_rate", "op": "multiply", "value": 0.80}
+    ]
+  },
+  {
+    "id": "storm_mesh",
+    "name": "Malha de Tempestade",
+    "description": "+3 saltos e +20% de dano em corrente, mas -10% de dano direto.",
+    "rarity": "legendary",
+    "weight": 0.32,
+    "min_cards": 7,
+    "starter": false,
+    "tags": ["chain", "area"],
+    "effects": [
+      {"stat": "chain", "op": "add", "value": 3.0},
+      {"stat": "chain_ratio", "op": "add", "value": 0.20},
+      {"stat": "damage", "op": "multiply", "value": 0.90}
+    ]
+  },
+  {
+    "id": "bullet_foundry",
+    "name": "Fundicao de Projeteis",
+    "description": "+3 projeteis e +20% de cadencia, mas -28% de dano individual.",
+    "rarity": "legendary",
+    "weight": 0.3,
+    "min_cards": 7,
+    "starter": false,
+    "tags": ["projectile", "multishot", "speed"],
+    "effects": [
+      {"stat": "projectiles", "op": "add", "value": 3.0},
+      {"stat": "attack_rate", "op": "multiply", "value": 1.20},
+      {"stat": "damage", "op": "multiply", "value": 0.72}
+    ]
+  },
+  {
+    "id": "targeting_array",
+    "name": "Matriz de Aquisicao",
+    "description": "+55 de alcance e +8% de dano. O alcance preserva os 10% iniciais do corredor.",
+    "rarity": "common",
+    "weight": 0.78,
+    "starter": false,
+    "tags": ["range", "projectile", "damage"],
+    "effects": [
+      {"stat": "weapon_range", "op": "add", "value": 55.0},
+      {"stat": "damage", "op": "multiply", "value": 1.08}
+    ]
+  },
+  {
+    "id": "quantum_duplication",
+    "name": "Duplicacao Quantica",
+    "description": "Dobra todos os projeteis, mas cada um causa -22% de dano.",
+    "rarity": "legendary",
+    "weight": 0.72,
+    "min_cards": 6,
+    "starter": false,
+    "tags": ["projectile", "multishot", "speed"],
+    "effects": [
+      {"stat": "projectiles", "op": "multiply", "value": 2.0},
+      {"stat": "damage", "op": "multiply", "value": 0.78}
+    ]
+  },
+  {
+    "id": "railgun_protocol",
+    "name": "Protocolo Railgun",
+    "description": "+140% de dano e +5 perfuracoes, mas -38% de cadencia.",
+    "rarity": "legendary",
+    "weight": 0.65,
+    "min_cards": 8,
+    "starter": false,
+    "tags": ["damage", "pierce", "projectile"],
+    "effects": [
+      {"stat": "damage", "op": "multiply", "value": 2.40},
+      {"stat": "pierce", "op": "add", "value": 5.0},
+      {"stat": "attack_rate", "op": "multiply", "value": 0.62}
+    ]
+  },
+  {
+    "id": "chain_reactor",
+    "name": "Reator de Corrente",
+    "description": "+8 saltos, +38% de dano eletrico e +15% de cadencia.",
+    "rarity": "legendary",
+    "weight": 0.62,
+    "min_cards": 8,
+    "starter": false,
+    "tags": ["chain", "area", "speed"],
+    "effects": [
+      {"stat": "chain", "op": "add", "value": 8.0},
+      {"stat": "chain_ratio", "op": "add", "value": 0.38},
+      {"stat": "attack_rate", "op": "multiply", "value": 1.15}
+    ]
+  },
+  {
+    "id": "nova_payload",
+    "name": "Carga Supernova",
+    "description": "Mortes explodem por 42% da vida do alvo. +110 de raio e +20% de dano.",
+    "rarity": "legendary",
+    "weight": 0.58,
+    "min_cards": 10,
+    "starter": false,
+    "tags": ["area", "overkill", "damage"],
+    "effects": [
+      {"stat": "death_explosion_ratio", "op": "add", "value": 0.42},
+      {"stat": "area_radius", "op": "add", "value": 110.0},
+      {"stat": "damage", "op": "multiply", "value": 1.20}
+    ]
+  },
+  {
+    "id": "chronoforge",
+    "name": "Cronoforja Balistica",
+    "description": "+85% de cadencia e +2 projeteis, mas -12% de dano individual.",
+    "rarity": "legendary",
+    "weight": 0.55,
+    "min_cards": 12,
+    "starter": false,
+    "tags": ["speed", "projectile", "multishot"],
+    "effects": [
+      {"stat": "attack_rate", "op": "multiply", "value": 1.85},
+      {"stat": "projectiles", "op": "add", "value": 2.0},
+      {"stat": "damage", "op": "multiply", "value": 0.88}
+    ]
+  },
+  {
+    "id": "execution_singularity",
+    "name": "Singularidade de Execucao",
+    "description": "+16% de execucao, +12% de critico e +35% de pontos.",
+    "rarity": "legendary",
+    "weight": 0.5,
+    "min_cards": 10,
+    "starter": false,
+    "tags": ["execute", "critical", "score"],
+    "effects": [
+      {"stat": "execute_threshold", "op": "add", "value": 0.16},
+      {"stat": "crit_chance", "op": "add", "value": 0.12},
+      {"stat": "score_gain", "op": "multiply", "value": 1.35}
+    ]
+  },
+  {
+    "id": "plasma_lance",
+    "name": "Lanca de Plasma Transversal",
+    "description": "A cada 14 s, um raio atravessa todo o corredor e ignora alcance. Repeticoes fortalecem e aceleram o disparo.",
+    "rarity": "legendary",
+    "weight": 0.68,
+    "min_cards": 6,
+    "starter": false,
+    "tags": ["area", "damage", "range"],
+    "effects": [
+      {"stat": "plasma_enabled", "op": "set", "value": 1.0},
+      {"stat": "plasma_damage_multiplier", "op": "multiply", "value": 1.35},
+      {"stat": "plasma_cooldown", "op": "multiply", "value": 0.92}
+    ]
+  },
+  {
+    "id": "orbital_hammer",
+    "name": "Martelo Orbital",
+    "description": "A cada 12 s, atinge a maior ameaca em qualquer ponto e detona a area ao redor.",
+    "rarity": "legendary",
+    "weight": 0.52,
+    "min_cards": 9,
+    "starter": false,
+    "tags": ["area", "damage", "execute"],
+    "effects": [
+      {"stat": "orbital_enabled", "op": "set", "value": 1.0},
+      {"stat": "orbital_damage_multiplier", "op": "multiply", "value": 1.28},
+      {"stat": "orbital_cooldown", "op": "multiply", "value": 0.94}
+    ]
+  },
+  {
+    "id": "temporal_reversal",
+    "name": "Reversao Temporal",
+    "description": "A cada 20 s, toda a fila recua 140 unidades, inclusive fora do alcance da arma.",
+    "rarity": "legendary",
+    "weight": 0.46,
+    "min_cards": 11,
+    "starter": false,
+    "tags": ["range", "combo", "speed"],
+    "effects": [
+      {"stat": "temporal_enabled", "op": "set", "value": 1.0},
+      {"stat": "temporal_rewind", "op": "add", "value": 20.0},
+      {"stat": "temporal_cooldown", "op": "multiply", "value": 0.95}
+    ]
+  },
+  {
+    "id": "returning_chamber",
+    "name": "Camara de Retorno",
+    "description": "Projeteis perfurantes retornam pelo corredor e atingem novamente a fila.",
+    "rarity": "rare",
+    "weight": 0.68,
+    "min_cards": 4,
+    "starter": false,
+    "tags": ["return", "pierce", "projectile"],
+    "effects": [
+      {"stat": "return_enabled", "op": "set", "value": 1.0},
+      {"stat": "return_damage_ratio", "op": "add", "value": 0.32},
+      {"stat": "pierce", "op": "add", "value": 1.0}
+    ]
+  },
+  {
+    "id": "flanking_portal",
+    "name": "Portal de Flanqueamento",
+    "description": "Materializa portais permanentes periodicos que copiam todas as propriedades da rajada.",
+    "rarity": "rare",
+    "weight": 0.64,
+    "min_cards": 5,
+    "starter": false,
+    "tags": ["portal", "projectile", "mechanic"],
+    "effects": [
+      {"stat": "portal_periodic_enabled", "op": "set", "value": 1.0},
+      {"stat": "portal_periodic_cooldown", "op": "multiply", "value": 0.90},
+      {"stat": "portal_damage_ratio", "op": "add", "value": 0.10}
+    ]
+  },
+  {
+    "id": "dimensional_triad",
+    "name": "Triade Dimensional",
+    "description": "A cada 22 abates abre 1 portal permanente por nivel; com a grade cheia, sobrecarrega os existentes.",
+    "rarity": "legendary",
+    "weight": 0.52,
+    "min_cards": 8,
+    "starter": false,
+    "tags": ["portal", "combo", "projectile"],
+    "effects": [
+      {"stat": "portal_kill_threshold", "op": "set", "value": 22.0},
+      {"stat": "portal_kill_burst", "op": "add", "value": 1.0},
+      {"stat": "portal_damage_ratio", "op": "add", "value": 0.14}
+    ]
+  },
+  {
+    "id": "corrupted_portal",
+    "name": "Portal Corrompido",
+    "description": "Cada dobra do multiplicador abre um portal. +35% de pressao inimiga, mais elites e +45% de pontos.",
+    "rarity": "legendary",
+    "weight": 0.46,
+    "min_cards": 9,
+    "starter": false,
+    "tags": ["portal", "risk", "score", "combo"],
+    "effects": [
+      {"stat": "portal_combo_enabled", "op": "set", "value": 1.0},
+      {"stat": "portal_damage_ratio", "op": "add", "value": 0.14},
+      {"stat": "risk_spawn_multiplier", "op": "multiply", "value": 1.35},
+      {"stat": "risk_elite_bonus", "op": "add", "value": 0.025},
+      {"stat": "score_gain", "op": "multiply", "value": 1.45}
+    ]
+  },
+  {
+    "id": "mirrored_gallery",
+    "name": "Galeria Especular",
+    "description": "Instala espelhos permanentes em posicoes unicas que redirecionam as rajadas pela sala.",
+    "rarity": "rare",
+    "weight": 0.62,
+    "min_cards": 5,
+    "starter": false,
+    "tags": ["mirror", "ricochet", "projectile"],
+    "effects": [
+      {"stat": "mirror_enabled", "op": "set", "value": 1.0},
+      {"stat": "mirror_spawn_cooldown", "op": "multiply", "value": 0.90},
+      {"stat": "mirror_damage_ratio", "op": "add", "value": 0.10}
+    ]
+  },
+  {
+    "id": "impossible_geometry",
+    "name": "Geometria Impossivel",
+    "description": "Cada reflexao aumenta tamanho, intensidade e dano dos tiros refletidos.",
+    "rarity": "legendary",
+    "weight": 0.5,
+    "min_cards": 8,
+    "starter": false,
+    "tags": ["mirror", "ricochet", "damage"],
+    "effects": [
+      {"stat": "mirror_enabled", "op": "set", "value": 1.0},
+      {"stat": "mirror_growth", "op": "add", "value": 0.025},
+      {"stat": "mirror_damage_ratio", "op": "add", "value": 0.20},
+      {"stat": "mirror_duration", "op": "add", "value": 2.0}
+    ]
+  },
+  {
+    "id": "mirror_of_greed",
+    "name": "Espelho da Ganancia",
+    "description": "Espelhos armazenam tiros e liberam descargas sem desaparecer. +30% de pressao inimiga e +35% de pontos.",
+    "rarity": "legendary",
+    "weight": 0.44,
+    "min_cards": 9,
+    "starter": false,
+    "tags": ["mirror", "risk", "score", "burst"],
+    "effects": [
+      {"stat": "mirror_enabled", "op": "set", "value": 1.0},
+      {"stat": "mirror_breakable", "op": "set", "value": 1.0},
+      {"stat": "mirror_break_threshold", "op": "multiply", "value": 0.90},
+      {"stat": "mirror_release_ratio", "op": "add", "value": 0.35},
+      {"stat": "risk_spawn_multiplier", "op": "multiply", "value": 1.30},
+      {"stat": "score_gain", "op": "multiply", "value": 1.35}
+    ]
+  },
+  {
+    "id": "collective_short_circuit",
+    "name": "Curto-Circuito Coletivo",
+    "description": "Correntes ganham duas ramificacoes e tres camadas visuais de eletricidade.",
+    "rarity": "rare",
+    "weight": 0.58,
+    "min_cards": 6,
+    "starter": false,
+    "tags": ["chain", "electric", "mechanic"],
+    "effects": [
+      {"stat": "chain", "op": "add", "value": 2.0},
+      {"stat": "chain_ratio", "op": "add", "value": 0.10},
+      {"stat": "electric_visual_layers", "op": "add", "value": 2.0}
+    ]
+  },
+  {
+    "id": "closed_circuit",
+    "name": "Circuito Fechado",
+    "description": "A corrente retorna ao primeiro alvo e descarrega dano em toda a fila conectada.",
+    "rarity": "legendary",
+    "weight": 0.48,
+    "min_cards": 9,
+    "starter": false,
+    "tags": ["chain", "electric", "area"],
+    "effects": [
+      {"stat": "electric_circuit_enabled", "op": "set", "value": 1.0},
+      {"stat": "electric_circuit_ratio", "op": "add", "value": 0.16},
+      {"stat": "electric_visual_layers", "op": "add", "value": 1.0},
+      {"stat": "chain", "op": "add", "value": 2.0}
+    ]
+  },
+  {
+    "id": "destruction_dividends",
+    "name": "Dividendos da Destruicao",
+    "description": "Cada patamar de sequencia paga juros de pontuacao e aproxima os proximos marcos.",
+    "rarity": "rare",
+    "weight": 0.6,
+    "min_cards": 6,
+    "starter": false,
+    "tags": ["economy", "score", "combo"],
+    "effects": [
+      {"stat": "combo_interest_per_tier", "op": "add", "value": 0.12},
+      {"stat": "card_gap_multiplier", "op": "multiply", "value": 0.94},
+      {"stat": "score_gain", "op": "multiply", "value": 1.15}
+    ]
+  },
+  {
+    "id": "overkill_interest",
+    "name": "Juros de Overkill",
+    "description": "Excesso de dano rende juros crescentes para cada patamar da sequencia.",
+    "rarity": "rare",
+    "weight": 0.56,
+    "min_cards": 7,
+    "starter": false,
+    "tags": ["economy", "overkill", "score"],
+    "effects": [
+      {"stat": "overkill_ratio", "op": "add", "value": 0.20},
+      {"stat": "overkill_interest_per_tier", "op": "add", "value": 0.10},
+      {"stat": "score_gain", "op": "multiply", "value": 1.20}
+    ]
+  },
+  {
+    "id": "war_fund",
+    "name": "Fundo de Guerra",
+    "description": "+45% de pressao e mais elites. Cada inimigo vivo aumenta pontos e carrega poderes; elites e grandes sequencias melhoram cartas automaticamente.",
+    "rarity": "legendary",
+    "weight": 0.42,
+    "min_cards": 9,
+    "starter": false,
+    "tags": ["economy", "risk", "power", "score"],
+    "effects": [
+      {"stat": "risk_spawn_multiplier", "op": "multiply", "value": 1.45},
+      {"stat": "risk_elite_bonus", "op": "add", "value": 0.04},
+      {"stat": "living_enemy_score_bonus", "op": "add", "value": 0.018},
+      {"stat": "living_enemy_power_charge", "op": "add", "value": 0.012},
+      {"stat": "elite_upgrade_interval", "op": "set", "value": 3.0},
+      {"stat": "combo_upgrade_interval", "op": "set", "value": 150.0},
+      {"stat": "score_gain", "op": "multiply", "value": 1.35}
+    ]
+  },
+  {
+    "id": "sequence_insurance",
+    "name": "Seguro de Sequencia",
+    "description": "Periodicamente impede a perda da sequencia e libera um tiro de emergencia no alvo da frente.",
+    "rarity": "rare",
+    "weight": 0.54,
+    "min_cards": 7,
+    "starter": false,
+    "tags": ["combo", "emergency", "projectile"],
+    "effects": [
+      {"stat": "sequence_guard_enabled", "op": "set", "value": 1.0},
+      {"stat": "sequence_guard_cooldown", "op": "multiply", "value": 0.88},
+      {"stat": "emergency_shot_enabled", "op": "set", "value": 1.0},
+      {"stat": "combo_timeout", "op": "add", "value": 0.15}
+    ]
+  },
+  {
+    "id": "massacre_inertia",
+    "name": "Inercia do Massacre",
+    "description": "Quando expira, a sequencia perde somente um patamar por vez em vez de zerar.",
+    "rarity": "legendary",
+    "weight": 0.46,
+    "min_cards": 9,
+    "starter": false,
+    "tags": ["combo", "economy", "time"],
+    "effects": [
+      {"stat": "combo_decay_enabled", "op": "set", "value": 1.0},
+      {"stat": "combo_timeout", "op": "add", "value": 0.20},
+      {"stat": "combo_score_mult", "op": "multiply", "value": 1.15}
+    ]
+  },
+  {
+    "id": "emergency_execution",
+    "name": "Execucao de Emergencia",
+    "description": "Quando a sequencia esta prestes a cair, dispara automaticamente uma rajada brutal no primeiro alvo.",
+    "rarity": "rare",
+    "weight": 0.5,
+    "min_cards": 8,
+    "starter": false,
+    "tags": ["combo", "execute", "projectile"],
+    "effects": [
+      {"stat": "emergency_shot_enabled", "op": "set", "value": 1.0},
+      {"stat": "emergency_shot_damage_multiplier", "op": "multiply", "value": 1.30},
+      {"stat": "emergency_shot_cooldown", "op": "multiply", "value": 0.90},
+      {"stat": "combo_timeout", "op": "add", "value": 0.10}
+    ]
+  },
+  {
+    "id": "annihilation_dividend",
+    "name": "Dividendo de Aniquilacao",
+    "description": "DANO x5 e criticos x1,5. RISCO: todos os inimigos ganham +50% de vida.",
+    "rarity": "legendary",
+    "high_stakes": true,
+    "weight": 1.0,
+    "starter": false,
+    "tags": ["damage", "critical", "risk", "endgame"],
+    "effects": [
+      {"stat": "damage", "op": "multiply", "value": 5.0},
+      {"stat": "crit_multiplier", "op": "multiply", "value": 1.5},
+      {"stat": "enemy_hp_multiplier", "op": "multiply", "value": 1.5}
+    ]
+  },
+  {
+    "id": "shielded_jackpot",
+    "name": "Jackpot Sob Cerco",
+    "description": "DANO x3, PONTOS x3 e +10% de execucao. RISCO: todos ganham +25% de vida e escudo igual a 50% da vida.",
+    "rarity": "legendary",
+    "high_stakes": true,
+    "weight": 0.95,
+    "starter": false,
+    "tags": ["damage", "score", "execute", "risk", "endgame"],
+    "effects": [
+      {"stat": "damage", "op": "multiply", "value": 3.0},
+      {"stat": "score_gain", "op": "multiply", "value": 3.0},
+      {"stat": "execute_threshold", "op": "add", "value": 0.10},
+      {"stat": "enemy_hp_multiplier", "op": "multiply", "value": 1.25},
+      {"stat": "enemy_shield_ratio", "op": "add", "value": 0.50}
+    ]
+  },
+  {
+    "id": "accelerator_paradox",
+    "name": "Paradoxo do Acelerador",
+    "description": "CADENCIA x3 e +6 projeteis. RISCO: velocidade de todos os inimigos x1,5.",
+    "rarity": "legendary",
+    "high_stakes": true,
+    "weight": 0.9,
+    "starter": false,
+    "tags": ["speed", "projectile", "multishot", "risk", "endgame"],
+    "effects": [
+      {"stat": "attack_rate", "op": "multiply", "value": 3.0},
+      {"stat": "projectiles", "op": "add", "value": 6.0},
+      {"stat": "enemy_speed_multiplier", "op": "multiply", "value": 1.5}
+    ]
+  },
+  {
+    "id": "siege_singularity",
+    "name": "Singularidade de Cerco",
+    "description": "DANO x4, +200 de area e mortes explodem por +75% da vida. RISCO: vida e defesa inimigas x1,5.",
+    "rarity": "legendary",
+    "high_stakes": true,
+    "weight": 0.9,
+    "starter": false,
+    "tags": ["damage", "area", "explosion", "risk", "endgame"],
+    "effects": [
+      {"stat": "damage", "op": "multiply", "value": 4.0},
+      {"stat": "area_radius", "op": "add", "value": 200.0},
+      {"stat": "death_explosion_ratio", "op": "add", "value": 0.75},
+      {"stat": "enemy_hp_multiplier", "op": "multiply", "value": 1.5},
+      {"stat": "enemy_defense_multiplier", "op": "multiply", "value": 1.5}
+    ]
+  },
+  {
+    "id": "portal_overlord_tax",
+    "name": "Dizimo dos Mil Portais",
+    "description": "Portais ganham +80% de dano e copiam poderes globais. RISCO: +75% de vida inimiga e +50% de pressao.",
+    "rarity": "legendary",
+    "high_stakes": true,
+    "weight": 0.86,
+    "starter": false,
+    "tags": ["portal", "power", "damage", "risk", "endgame"],
+    "effects": [
+      {"stat": "portal_periodic_enabled", "op": "set", "value": 1.0},
+      {"stat": "portal_damage_ratio", "op": "add", "value": 0.80},
+      {"stat": "portal_global_copy", "op": "add", "value": 1.0},
+      {"stat": "enemy_hp_multiplier", "op": "multiply", "value": 1.75},
+      {"stat": "risk_spawn_multiplier", "op": "multiply", "value": 1.50}
+    ]
+  },
+  {
+    "id": "chromatic_doom_protocol",
+    "name": "Protocolo do Apocalipse Cromatico",
+    "description": "Projeteis x2, DANO x2,5 e +10 correntes. RISCO: vida x1,5, velocidade +15%, escudo +25% e mais elites.",
+    "rarity": "legendary",
+    "high_stakes": true,
+    "weight": 0.82,
+    "starter": false,
+    "tags": ["projectile", "chain", "damage", "risk", "endgame"],
+    "effects": [
+      {"stat": "projectiles", "op": "multiply", "value": 2.0},
+      {"stat": "damage", "op": "multiply", "value": 2.5},
+      {"stat": "chain", "op": "add", "value": 10.0},
+      {"stat": "enemy_hp_multiplier", "op": "multiply", "value": 1.5},
+      {"stat": "enemy_speed_multiplier", "op": "multiply", "value": 1.15},
+      {"stat": "enemy_shield_ratio", "op": "add", "value": 0.25},
+      {"stat": "risk_elite_bonus", "op": "add", "value": 0.08}
+    ]
+  },
+  {
+    "id": "heroic_mirror_corridor",
+    "name": "Corredor Especular",
+    "description": "HEROICA: seis espelhos permanentes refletem rajadas crescentes e repetem efeitos de acerto.",
+    "rarity": "heroic",
+    "weight": 1.0,
+    "starter": false,
+    "tags": ["heroic", "mirror", "ricochet", "mechanic"],
+    "requirements": {"min_cards": 14, "min_combo": 64},
+    "effects": [
+      {"stat": "mirror_enabled", "op": "set", "value": 1.0},
+      {"stat": "mirror_permanent", "op": "set", "value": 1.0},
+      {"stat": "mirror_damage_ratio", "op": "add", "value": 0.45},
+      {"stat": "mirror_growth", "op": "add", "value": 0.06},
+      {"stat": "mirror_retrigger", "op": "set", "value": 1.0}
+    ],
+    "heroic_evolution": {
+      "title": "PALACIO DE REFLEXOS",
+      "description": "Cada espelho transcende a geometria e devolve ainda mais energia.",
+      "effects": [
+        {"stat": "mirror_damage_ratio", "op": "add", "value": 0.55},
+        {"stat": "mirror_growth", "op": "add", "value": 0.06},
+        {"stat": "mirror_release_ratio", "op": "add", "value": 0.50}
+      ]
+    }
+  },
+  {
+    "id": "heroic_thousand_portals",
+    "name": "Cerco dos Mil Portais",
+    "description": "HEROICA: oito portais permanentes copiam rajadas e tambem repetem poderes globais.",
+    "rarity": "heroic",
+    "weight": 1.0,
+    "starter": false,
+    "tags": ["heroic", "portal", "power", "mechanic"],
+    "requirements": {"min_cards": 15, "min_kills": 250},
+    "effects": [
+      {"stat": "portal_periodic_enabled", "op": "set", "value": 1.0},
+      {"stat": "portal_permanent", "op": "set", "value": 1.0},
+      {"stat": "portal_global_copy", "op": "set", "value": 1.0},
+      {"stat": "portal_damage_ratio", "op": "add", "value": 0.55}
+    ],
+    "heroic_evolution": {
+      "title": "HORIZONTE ONIPRESENTE",
+      "description": "Todos os portais copiam a realidade com potencia ampliada.",
+      "effects": [
+        {"stat": "portal_global_copy", "op": "add", "value": 0.50},
+        {"stat": "portal_damage_ratio", "op": "add", "value": 0.40},
+        {"stat": "portal_periodic_cooldown", "op": "multiply", "value": 0.70}
+      ]
+    }
+  },
+  {
+    "id": "heroic_impossible_return",
+    "name": "Retorno Impossivel",
+    "description": "HEROICA: toda rajada retorna, percorre toda a fila e reativa efeitos de acerto.",
+    "rarity": "heroic",
+    "weight": 1.0,
+    "starter": false,
+    "tags": ["heroic", "return", "pierce", "mechanic"],
+    "requirements": {"min_cards": 16},
+    "effects": [
+      {"stat": "return_enabled", "op": "set", "value": 1.0},
+      {"stat": "return_retrigger", "op": "set", "value": 1.0},
+      {"stat": "return_damage_ratio", "op": "add", "value": 0.85},
+      {"stat": "pierce", "op": "add", "value": 8.0}
+    ],
+    "heroic_evolution": {
+      "title": "OUROBOROS BALISTICO",
+      "description": "A volta da rajada se torna mais destrutiva que o disparo original.",
+      "effects": [
+        {"stat": "return_damage_ratio", "op": "add", "value": 1.0},
+        {"stat": "area_ratio", "op": "add", "value": 0.25},
+        {"stat": "area_radius", "op": "add", "value": 90.0}
+      ]
+    }
+  },
+  {
+    "id": "heroic_absolute_storm",
+    "name": "Matriz de Tempestade Absoluta",
+    "description": "HEROICA: arcos ramificam, fecham circuitos e descarregam novamente em todos os conectados.",
+    "rarity": "heroic",
+    "weight": 1.0,
+    "starter": false,
+    "tags": ["heroic", "chain", "electric", "mechanic"],
+    "requirements": {"min_cards": 15, "min_chain": 2.0, "min_combo": 96},
+    "effects": [
+      {"stat": "electric_circuit_enabled", "op": "set", "value": 1.0},
+      {"stat": "electric_circuit_ratio", "op": "add", "value": 0.55},
+      {"stat": "electric_visual_layers", "op": "add", "value": 3.0},
+      {"stat": "chain", "op": "add", "value": 12.0},
+      {"stat": "chain_ratio", "op": "add", "value": 0.35}
+    ],
+    "heroic_evolution": {
+      "title": "CIRCUITO DO FIM",
+      "description": "A descarga retorna ate que toda a fila carregue a mesma condenacao.",
+      "effects": [
+        {"stat": "electric_circuit_ratio", "op": "add", "value": 0.75},
+        {"stat": "chain", "op": "add", "value": 15.0},
+        {"stat": "death_explosion_ratio", "op": "add", "value": 0.25}
+      ]
+    }
+  },
+  {
+    "id": "heroic_infinite_economy",
+    "name": "Pacto da Economia Infinita",
+    "description": "HEROICA: dobra a pressao, multiplica a economia, preserva a sequencia e concede upgrades automaticos.",
+    "rarity": "heroic",
+    "weight": 1.0,
+    "starter": false,
+    "tags": ["heroic", "economy", "risk", "combo"],
+    "requirements": {"min_cards": 16, "min_score": 500000},
+    "effects": [
+      {"stat": "combo_interest_per_tier", "op": "add", "value": 0.35},
+      {"stat": "overkill_interest_per_tier", "op": "add", "value": 0.30},
+      {"stat": "living_enemy_score_bonus", "op": "add", "value": 0.04},
+      {"stat": "living_enemy_power_charge", "op": "add", "value": 0.02},
+      {"stat": "card_gap_multiplier", "op": "multiply", "value": 0.65},
+      {"stat": "risk_spawn_multiplier", "op": "multiply", "value": 2.0},
+      {"stat": "risk_elite_bonus", "op": "add", "value": 0.12},
+      {"stat": "sequence_guard_enabled", "op": "set", "value": 1.0},
+      {"stat": "combo_decay_enabled", "op": "set", "value": 1.0},
+      {"stat": "elite_upgrade_interval", "op": "set", "value": 2.0},
+      {"stat": "combo_upgrade_interval", "op": "set", "value": 100.0},
+      {"stat": "score_gain", "op": "multiply", "value": 2.0}
+    ],
+    "heroic_evolution": {
+      "title": "CAPITAL DA ANIQUILACAO",
+      "description": "Risco e riqueza entram em crescimento irreversivel.",
+      "effects": [
+        {"stat": "risk_spawn_multiplier", "op": "multiply", "value": 1.75},
+        {"stat": "score_gain", "op": "multiply", "value": 2.0},
+        {"stat": "combo_interest_per_tier", "op": "add", "value": 0.30},
+        {"stat": "combo_upgrade_interval", "op": "set", "value": 75.0}
+      ]
+    }
+  }
+]
