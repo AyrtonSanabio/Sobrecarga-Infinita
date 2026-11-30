@@ -7,6 +7,7 @@ const InvasionModel = preload("res://scripts/invasion_model.gd")
 const WorldView = preload("res://scripts/world_view.gd")
 const Hud = preload("res://scripts/hud.gd")
 const AudioDirector = preload("res://scripts/audio/audio_director.gd")
+const ValidationGallery = preload("res://scripts/validation_gallery.gd")
 const RECORD_PATH := "user://progress.cfg"
 const REFERENCE_GHOST_PATH := "res://data/ghost_reference.json"
 
@@ -16,6 +17,7 @@ var model
 var world
 var hud
 var sound
+var validation_gallery
 var observed_state := ""
 var run_seed := 0
 var battle_speed := 1.0
@@ -24,6 +26,8 @@ var slow_motion_remaining := 0.0
 var personal_best_score := 0.0
 var ghost_snapshot: Dictionary = {}
 var active_mode := "defense"
+var paused_from_mode := "defense"
+var validation_return_mode := "menu"
 
 func _ready() -> void:
 	_load_records()
@@ -44,18 +48,25 @@ func _ready() -> void:
 	add_child(hud)
 	sound = AudioDirector.new()
 	add_child(sound)
+	validation_gallery = ValidationGallery.new()
+	add_child(validation_gallery)
 	hud.card_selected.connect(_on_card_selected)
 	hud.restart_requested.connect(_start_new_run)
 	hud.battle_speed_selected.connect(_on_battle_speed_selected)
 	hud.mode_selected.connect(_on_mode_selected)
 	hud.menu_requested.connect(_show_mode_menu)
+	hud.validation_requested.connect(_open_validation_gallery)
+	hud.resume_requested.connect(_resume_game)
+	hud.quit_requested.connect(func() -> void: get_tree().quit())
+	validation_gallery.closed.connect(_close_validation_gallery)
+	validation_gallery.preview_requested.connect(_on_validation_preview)
 	_start_defense_run()
 	_show_mode_menu()
 
 func _process(delta: float) -> void:
 	if model == null or hud == null:
 		return
-	if active_mode == "menu":
+	if active_mode in ["menu", "validation", "paused"]:
 		return
 	var simulation_delta := delta * battle_speed
 	if impact_freeze_remaining > 0.0:
@@ -86,7 +97,8 @@ func _on_card_selected(index: int) -> void:
 		observed_state = ""
 
 func _start_new_run() -> void:
-	if active_mode == "invasion":
+	var run_mode := paused_from_mode if active_mode in ["paused", "validation"] else active_mode
+	if run_mode == "invasion":
 		_start_invasion_run()
 	else:
 		_start_defense_run()
@@ -105,6 +117,7 @@ func _start_defense_run() -> void:
 	observed_state = ""
 	if hud != null:
 		hud.hide_mode_select()
+		hud.hide_pause_menu()
 
 func _start_invasion_run() -> void:
 	active_mode = "invasion"
@@ -114,6 +127,7 @@ func _start_invasion_run() -> void:
 	world.set_battle_speed(battle_speed)
 	hud.reset_display()
 	hud.hide_mode_select()
+	hud.hide_pause_menu()
 	hud.set_battle_speed(battle_speed)
 	impact_freeze_remaining = 0.0
 	slow_motion_remaining = 0.0
@@ -127,8 +141,59 @@ func _on_mode_selected(mode: String) -> void:
 
 func _show_mode_menu() -> void:
 	active_mode = "menu"
+	if validation_gallery != null:
+		validation_gallery.visible = false
 	if hud != null:
+		hud.hide_pause_menu()
 		hud.show_mode_select(ghost_snapshot, catalog)
+
+func _open_validation_gallery() -> void:
+	validation_return_mode = "paused" if active_mode == "paused" else "menu"
+	active_mode = "validation"
+	hud.hide_mode_select()
+	hud.hide_pause_menu()
+	validation_gallery.open()
+
+func _close_validation_gallery() -> void:
+	validation_gallery.visible = false
+	if world != null and world.review_policy != null:
+		world.review_policy.reload()
+	if sound != null and sound.review_policy != null:
+		sound.review_policy.reload()
+	if validation_return_mode == "paused":
+		active_mode = "paused"
+		hud.show_pause_menu()
+	else:
+		_show_mode_menu()
+
+func _pause_game() -> void:
+	if active_mode not in ["defense", "invasion"]:
+		return
+	paused_from_mode = active_mode
+	active_mode = "paused"
+	hud.show_pause_menu()
+
+func _resume_game() -> void:
+	if active_mode != "paused":
+		return
+	active_mode = paused_from_mode
+	hud.hide_pause_menu()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not event.is_action_pressed("ui_cancel"):
+		return
+	get_viewport().set_input_as_handled()
+	if active_mode == "paused":
+		_resume_game()
+	elif active_mode == "validation":
+		_close_validation_gallery()
+	elif active_mode in ["defense", "invasion"]:
+		_pause_game()
+
+func _on_validation_preview(event: Dictionary, play_audio: bool) -> void:
+	world.play_event(event)
+	if play_audio:
+		sound.play_event(event)
 
 func _load_records() -> void:
 	var config := ConfigFile.new()

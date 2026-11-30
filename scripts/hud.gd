@@ -5,6 +5,9 @@ signal restart_requested
 signal battle_speed_selected(multiplier: float)
 signal mode_selected(mode: String)
 signal menu_requested
+signal validation_requested
+signal resume_requested
+signal quit_requested
 
 var root_control: Control
 var score_label: Label
@@ -53,6 +56,7 @@ var mode_overlay: ColorRect
 var mode_ghost_label: Label
 var restart_button: Button
 var invasion_hud_style := false
+var pause_overlay: ColorRect
 
 func _ready() -> void:
 	ui_font = SystemFont.new()
@@ -64,6 +68,7 @@ func _ready() -> void:
 	_build_mode_select()
 	_build_feedback_overlays()
 	_build_speed_controls()
+	_build_pause_menu()
 
 func update_from_model(model, catalog) -> void:
 	current_model = model
@@ -396,16 +401,26 @@ func _build_theme() -> void:
 	add_child(root_control)
 
 func _build_runtime_hud() -> void:
+	_add_runtime_panel(Rect2(14, 14, 250, 108), Color(0.01, 0.028, 0.045, 0.7), Color(0.2, 0.9, 0.82, 0.52))
+	_add_runtime_panel(Rect2(14, 136, 250, 198), Color(0.01, 0.028, 0.045, 0.66), Color(0.2, 0.72, 0.7, 0.38))
+	_add_runtime_panel(Rect2(320, 12, 640, 140), Color(0.008, 0.025, 0.042, 0.72), Color(0.25, 0.95, 0.86, 0.52))
+	_add_runtime_panel(Rect2(972, 14, 294, 92), Color(0.01, 0.028, 0.045, 0.68), Color(0.2, 0.72, 0.7, 0.42))
+	_add_runtime_panel(Rect2(1000, 122, 266, 214), Color(0.01, 0.028, 0.045, 0.66), Color(0.2, 0.78, 0.75, 0.4))
+	_add_runtime_panel(Rect2(270, 562, 740, 140), Color(0.012, 0.03, 0.045, 0.7), Color(1.0, 0.56, 0.2, 0.52))
+
 	var score_stack := VBoxContainer.new()
-	score_stack.position = Vector2(430, 22)
-	score_stack.size = Vector2(420, 138)
+	score_stack.position = Vector2(344, 18)
+	score_stack.size = Vector2(592, 132)
 	score_stack.alignment = BoxContainer.ALIGNMENT_CENTER
 	root_control.add_child(score_stack)
 
 	score_label = Label.new()
 	score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	score_label.add_theme_font_size_override("font_size", 54)
+	score_label.add_theme_font_size_override("font_size", 50)
 	score_label.add_theme_color_override("font_color", Color("#F1FFFC"))
+	score_label.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.85))
+	score_label.add_theme_constant_override("shadow_offset_x", 3)
+	score_label.add_theme_constant_override("shadow_offset_y", 3)
 	score_label.text = "0"
 	score_stack.add_child(score_label)
 
@@ -416,7 +431,8 @@ func _build_runtime_hud() -> void:
 	score_stack.add_child(combo_label)
 
 	progress_bar = ProgressBar.new()
-	progress_bar.custom_minimum_size = Vector2(420, 10)
+	progress_bar.custom_minimum_size = Vector2(592, 10)
+	progress_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	progress_bar.show_percentage = false
 	progress_bar.add_theme_stylebox_override("background", _flat_style(Color("#102E34"), Color("#24545A"), 1, 5))
 	progress_bar.add_theme_stylebox_override("fill", _flat_style(Color("#27D7C3"), Color("#8AFFF0"), 1, 5))
@@ -429,79 +445,80 @@ func _build_runtime_hud() -> void:
 	score_stack.add_child(next_card_label)
 
 	boss_panel = Panel.new()
-	boss_panel.position = Vector2(390, 158)
-	boss_panel.size = Vector2(500, 58)
+	boss_panel.position = Vector2(360, 162)
+	boss_panel.size = Vector2(560, 58)
 	boss_panel.add_theme_stylebox_override("panel", _flat_style(Color(0.025, 0.07, 0.065, 0.9), Color("#D8F58A"), 2, 5))
 	boss_panel.visible = false
 	root_control.add_child(boss_panel)
 	boss_label = Label.new()
 	boss_label.position = Vector2(12, 6)
-	boss_label.size = Vector2(476, 24)
+	boss_label.size = Vector2(536, 24)
 	boss_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	boss_label.add_theme_font_size_override("font_size", 13)
 	boss_label.add_theme_color_override("font_color", Color("#E9FF9A"))
 	boss_panel.add_child(boss_label)
 	boss_bar = ProgressBar.new()
 	boss_bar.position = Vector2(14, 35)
-	boss_bar.size = Vector2(472, 9)
+	boss_bar.size = Vector2(532, 9)
 	boss_bar.show_percentage = false
 	boss_bar.add_theme_stylebox_override("background", _flat_style(Color("#091719"), Color("#365549"), 1, 4))
 	boss_bar.add_theme_stylebox_override("fill", _flat_style(Color("#D8F58A"), Color("#FFFFFF"), 1, 4))
 	boss_panel.add_child(boss_bar)
 
 	level_label = Label.new()
-	level_label.position = Vector2(28, 24)
-	level_label.size = Vector2(300, 34)
+	level_label.position = Vector2(28, 26)
+	level_label.size = Vector2(222, 30)
 	level_label.add_theme_font_size_override("font_size", 20)
 	level_label.add_theme_color_override("font_color", Color("#35F2DB"))
 	root_control.add_child(level_label)
 
 	time_label = Label.new()
-	time_label.position = Vector2(28, 58)
+	time_label.position = Vector2(28, 62)
 	time_label.size = Vector2(220, 42)
 	time_label.add_theme_font_size_override("font_size", 30)
 	time_label.add_theme_color_override("font_color", Color("#EAFBF7"))
 	root_control.add_child(time_label)
 
 	stats_label = Label.new()
-	stats_label.position = Vector2(28, 118)
-	stats_label.size = Vector2(260, 190)
-	stats_label.add_theme_font_size_override("font_size", 15)
+	stats_label.position = Vector2(28, 150)
+	stats_label.size = Vector2(222, 172)
+	stats_label.add_theme_font_size_override("font_size", 13)
 	stats_label.add_theme_color_override("font_color", Color("#7EAAAC"))
 	stats_label.add_theme_constant_override("line_spacing", 6)
 	root_control.add_child(stats_label)
 
 	build_label = Label.new()
-	build_label.position = Vector2(1000, 24)
-	build_label.size = Vector2(250, 220)
+	build_label.position = Vector2(1014, 136)
+	build_label.size = Vector2(238, 188)
 	build_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	build_label.add_theme_font_size_override("font_size", 14)
+	build_label.add_theme_font_size_override("font_size", 13)
 	build_label.add_theme_color_override("font_color", Color("#8FC7C5"))
 	build_label.add_theme_constant_override("line_spacing", 5)
 	root_control.add_child(build_label)
 
 	var power_stack := VBoxContainer.new()
-	power_stack.position = Vector2(752, 556)
-	power_stack.size = Vector2(500, 112)
+	power_stack.position = Vector2(290, 574)
+	power_stack.size = Vector2(700, 118)
 	power_stack.add_theme_constant_override("separation", 5)
 	root_control.add_child(power_stack)
 
 	overdrive_bar = ProgressBar.new()
-	overdrive_bar.custom_minimum_size = Vector2(500, 9)
+	overdrive_bar.custom_minimum_size = Vector2(700, 9)
+	overdrive_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	overdrive_bar.show_percentage = false
 	overdrive_bar.add_theme_stylebox_override("background", _flat_style(Color("#211B13"), Color("#684A25"), 1, 4))
 	overdrive_bar.add_theme_stylebox_override("fill", _flat_style(Color("#FF8E32"), Color("#FFD27A"), 1, 4))
 	power_stack.add_child(overdrive_bar)
 
 	power_label = Label.new()
-	power_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	power_label.add_theme_font_size_override("font_size", 13)
+	power_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	power_label.add_theme_font_size_override("font_size", 12)
 	power_label.add_theme_color_override("font_color", Color("#8FC7C5"))
-	power_label.add_theme_constant_override("line_spacing", 3)
+	power_label.add_theme_constant_override("line_spacing", 2)
 	power_stack.add_child(power_label)
 
 	var rule_label := Label.new()
-	rule_label.position = Vector2(386, 674)
+	rule_label.position = Vector2(386, 528)
 	rule_label.size = Vector2(508, 30)
 	rule_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	rule_label.add_theme_font_size_override("font_size", 14)
@@ -511,8 +528,8 @@ func _build_runtime_hud() -> void:
 
 func _build_speed_controls() -> void:
 	speed_panel = VBoxContainer.new()
-	speed_panel.position = Vector2(824, 20)
-	speed_panel.size = Vector2(176, 76)
+	speed_panel.position = Vector2(984, 22)
+	speed_panel.size = Vector2(270, 76)
 	speed_panel.add_theme_constant_override("separation", 4)
 	root_control.add_child(speed_panel)
 
@@ -529,7 +546,7 @@ func _build_speed_controls() -> void:
 	speed_panel.add_child(row)
 	for multiplier in [1.0, 2.0, 4.0, 8.0]:
 		var button := Button.new()
-		button.custom_minimum_size = Vector2(39, 34)
+		button.custom_minimum_size = Vector2(50, 34)
 		button.focus_mode = Control.FOCUS_NONE
 		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		button.add_theme_font_size_override("font_size", 14)
@@ -538,6 +555,14 @@ func _build_speed_controls() -> void:
 		row.add_child(button)
 		speed_buttons[multiplier] = button
 	set_battle_speed(battle_speed)
+
+func _add_runtime_panel(rect: Rect2, background: Color, border: Color) -> void:
+	var panel := Panel.new()
+	panel.position = rect.position
+	panel.size = rect.size
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_theme_stylebox_override("panel", _flat_style(background, border, 1, 12))
+	root_control.add_child(panel)
 
 func _build_draft() -> void:
 	draft_overlay = ColorRect.new()
@@ -707,6 +732,16 @@ func _build_mode_select() -> void:
 	defend_button.pressed.connect(func() -> void: mode_selected.emit("defense"))
 	defense_box.add_child(defend_button)
 
+	var validation_button := Button.new()
+	validation_button.position = Vector2(785, 620)
+	validation_button.size = Vector2(390, 62)
+	validation_button.text = "VALIDAR ÁUDIO, VFX E TIROS"
+	validation_button.add_theme_font_size_override("font_size", 18)
+	validation_button.add_theme_stylebox_override("normal", _flat_style(Color("#161A2D"), Color("#8790E8"), 2, 10))
+	validation_button.add_theme_stylebox_override("hover", _flat_style(Color("#252A4B"), Color("#C8CDFF"), 4, 10))
+	validation_button.pressed.connect(func() -> void: validation_requested.emit())
+	mode_overlay.add_child(validation_button)
+
 func show_mode_select(snapshot: Dictionary, catalog = null) -> void:
 	draft_overlay.visible = false
 	result_overlay.visible = false
@@ -736,6 +771,72 @@ func show_mode_select(snapshot: Dictionary, catalog = null) -> void:
 
 func hide_mode_select() -> void:
 	mode_overlay.visible = false
+
+func _build_pause_menu() -> void:
+	pause_overlay = ColorRect.new()
+	pause_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pause_overlay.color = Color(0.006, 0.012, 0.025, 0.92)
+	pause_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	pause_overlay.visible = false
+	root_control.add_child(pause_overlay)
+
+	var panel := VBoxContainer.new()
+	panel.set_anchors_preset(Control.PRESET_CENTER)
+	panel.position = Vector2(-245, -275)
+	panel.size = Vector2(490, 550)
+	panel.alignment = BoxContainer.ALIGNMENT_CENTER
+	panel.add_theme_constant_override("separation", 14)
+	pause_overlay.add_child(panel)
+
+	var title := Label.new()
+	title.custom_minimum_size = Vector2(490, 96)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.text = "SOBRECARGA SUSPENSA\nMENU DE PAUSA"
+	title.add_theme_font_size_override("font_size", 31)
+	title.add_theme_color_override("font_color", Color("#E8FFFF"))
+	panel.add_child(title)
+
+	var subtitle := Label.new()
+	subtitle.custom_minimum_size = Vector2(490, 48)
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subtitle.text = "ESC continua a batalha"
+	subtitle.add_theme_font_size_override("font_size", 15)
+	subtitle.add_theme_color_override("font_color", Color("#8FC7C5"))
+	panel.add_child(subtitle)
+
+	var buttons := [
+		["CONTINUAR", "resume", Color("#35F2DB")],
+		["REINICIAR RUN", "restart", Color("#FFF27A")],
+		["VALIDAR AUDIO, VFX, INIMIGOS E CENARIOS", "validation", Color("#B99CFF")],
+		["SELECAO DE MODO", "menu", Color("#70D7FF")],
+		["SAIR DO JOGO", "quit", Color("#FF6B8A")],
+	]
+	for entry in buttons:
+		var button := Button.new()
+		button.custom_minimum_size = Vector2(470, 56)
+		button.text = str(entry[0])
+		button.add_theme_font_size_override("font_size", 17)
+		var accent: Color = entry[2]
+		button.add_theme_stylebox_override("normal", _flat_style(Color("#101D27"), Color(accent, 0.62), 2, 9))
+		button.add_theme_stylebox_override("hover", _flat_style(Color(accent, 0.22), accent, 4, 9))
+		match str(entry[1]):
+			"resume": button.pressed.connect(func() -> void: resume_requested.emit())
+			"restart": button.pressed.connect(func() -> void: restart_requested.emit())
+			"validation": button.pressed.connect(func() -> void: validation_requested.emit())
+			"menu": button.pressed.connect(func() -> void: menu_requested.emit())
+			"quit": button.pressed.connect(func() -> void: quit_requested.emit())
+		panel.add_child(button)
+
+func show_pause_menu() -> void:
+	if pause_overlay != null:
+		pause_overlay.visible = true
+
+func hide_pause_menu() -> void:
+	if pause_overlay != null:
+		pause_overlay.visible = false
+
+func is_pause_menu_visible() -> bool:
+	return pause_overlay != null and pause_overlay.visible
 
 func _build_feedback_overlays() -> void:
 	legendary_overlay = ColorRect.new()
@@ -805,8 +906,8 @@ func _build_feedback_overlays() -> void:
 	root_control.add_child(damage_label)
 
 	rank_label = Label.new()
-	rank_label.position = Vector2(190, 255)
-	rank_label.size = Vector2(900, 190)
+	rank_label.position = Vector2(270, 275)
+	rank_label.size = Vector2(740, 145)
 	rank_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	rank_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	rank_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -857,11 +958,11 @@ func _show_rank_announcement(message: String, color: Color) -> void:
 	if rank_tween != null and rank_tween.is_valid():
 		rank_tween.kill()
 	rank_label.text = message
-	rank_label.add_theme_font_size_override("font_size", 42)
+	rank_label.add_theme_font_size_override("font_size", 31)
 	rank_label.add_theme_color_override("font_color", color)
 	rank_label.visible = true
 	rank_label.modulate.a = 0.0
-	rank_label.scale = Vector2(1.65, 0.45)
+	rank_label.scale = Vector2(1.24, 0.72)
 	rank_label.rotation = -0.025
 	rank_label.pivot_offset = rank_label.size * 0.5
 	rank_tween = create_tween()

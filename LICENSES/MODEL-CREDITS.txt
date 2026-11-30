@@ -1,0 +1,25 @@
+MODELOS DE INIMIGOS
+
+Enemy_EyeDrone, Enemy_QuadShell e Enemy_Trilobite fazem parte do
+Sci-Fi Essentials Kit, criado por Quaternius.
+
+Licenca: Creative Commons Zero 1.0 Universal (CC0-1.0).
+Fonte: https://quaternius.com/packs/scifiessentialskit.html
+
+Os modelos 3D do acervo local do Laboratorio Arcano foram renderizados
+como sprites PNG transparentes para uso eficiente neste jogo 2D.
+
+Modelos adicionais do acervo local:
+- Imp e Puglin: Quaternius, Bestiary Dungeon Monsters Kit (CC0).
+- Frog, Rat, Snake, Snake Angry e Wasp: Quaternius, Easy Enemy Pack
+  (CC0-1.0). A aranha desse pacote nao foi usada porque a opcao de aranha
+  ja havia sido rejeitada na validacao do jogo.
+- FP CC0 ShellSkull e FP CC0 Spider: biblioteca CC0 do Laboratorio Arcano.
+- occ occult eye cake e occ space alienbulb: biblioteca de blocos do
+  Laboratorio Arcano, usados como sprites pre-renderizados.
+
+PERSONAGEM
+
+O personagem usa o modelo Mako, do Pirate Kit de Quaternius (CC0),
+catalogado no Laboratorio Arcano. Ele foi renderizado como sprite PNG
+transparente para substituir a silhueta geometrica anterior.

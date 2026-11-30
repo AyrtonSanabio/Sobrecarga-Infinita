@@ -23,7 +23,7 @@ O menu inicial permite defender o corredor ou invadir a build mais forte registr
 - Fluxo contínuo em um corredor lateral, com jogador parado e pistola automática.
 - Seletor permanente de velocidade `1X`, `2X`, `4X` e `8X`, disponível desde a escolha inicial e preservado ao reiniciar.
 - Alcance base de 540, teto de 900 e 10% iniciais do corredor sempre protegidos para os inimigos ficarem visíveis antes dos disparos.
-- Som de tiro procedural com pool e limite de frequência para builds de alta cadência.
+- O áudio de gameplay usa somente as amostras marcadas como aprovadas na Validação Audiovisual. Eventos cujo som antigo foi rejeitado recebem uma nova variação das fontes aprovadas, sem reativar o arquivo rejeitado.
 - Morte imediata se qualquer inimigo atravessar o corredor.
 - Nível de ameaça aumenta a cada 20 segundos usando apenas o tempo sobrevivido.
 - Vida, defesa e quantidade aumentam; velocidade base cresce pouco e possui teto de 48%.
@@ -52,16 +52,22 @@ O menu inicial permite defender o corredor ou invadir a build mais forte registr
 - A partir de `NIVEL SOLAR`, enxames convergem em quatro chefes cósmicos rotativos, com núcleo, partes destrutíveis, três fases e recompensa automática que dobra o multiplicador permanente da run.
 - A vida de cada chefe usa a durabilidade da onda, o dano bruto recente antes do overkill e uma estimativa do DPS atual, incluindo crítico, multitiro, área, perfuração, retorno, corrente, portais, espelhos, Plasma e Orbital. O alvo é percorrer entre 180 e 260 unidades do corredor; 0,8 s de materialização impede eliminação antes do primeiro frame visível.
 - Um analisador estatístico compara todas as 54 cartas contra controles com as mesmas seeds e produz rankings independentes de impacto na run e multiplicação ofensiva em `docs/CARD_STRENGTH_REPORT.md` e `artifacts/card-strength.json`.
-- Leviatã de Cristal Líquido, Medusa Catódica, Olho de Antena e Serpente de Segmentos usam artes originais em pixel LCD; inimigos normais continuam geométricos.
+- Leviatã de Cristal Líquido, Medusa Catódica, Olho de Antena e Serpente de Segmentos usam artes próprias; inimigos normais usam quatorze modelos renderizados do acervo, com silhuetas diferentes para suas regras.
 - Projéteis calculados em lotes; até 12 rastros cromáticos distintos representam o multitiro e milhares de tiros ampliam intensidade sem criar objetos individuais.
-- Módulo de áudio isolado com disparos em camadas, impactos, eletricidade, portais, espelhos, retorno, combo tonal, cinco camadas de música adaptativa, alerta nos 15% finais e três chamadas de voz substituíveis.
+- Módulo de áudio isolado com pools, cooldowns, variação de afinação e sequências ritmadas. Somente as duas amostras aprovadas atualmente (`audio_armor` e `audio_execution`) são carregadas no gameplay; música, vozes e efeitos rejeitados foram desativados.
+- Treze VFX continuam catalogados para avaliação, mas o gameplay consulta `validation_reviews.cfg` e bloqueia os rejeitados. Os aprovados formam impactos, explosões escalonadas, pulsos de borda e celebrações proporcionais a combo, patente, recorde e chefe.
+- Inimigos comuns renderizados a partir de quatorze modelos 3D do acervo do Laboratório Arcano; o personagem também usa um modelo pré-renderizado do acervo no lugar da antiga silhueta geométrica.
+- Tela de Validação Audiovisual no menu inicial e no menu de pausa, com 47 itens atuais, incluindo 12 opções de áudio, quatorze modelos de inimigos e cinco cenários pintados. Sons antigos rejeitados saem do catálogo; as novas variações podem ser aprovadas ou rejeitadas individualmente e controlam o gameplay ao fechar a tela. Itens pendentes continuam audíveis para avaliação; somente itens rejeitados são retirados do jogo.
+- `Esc` abre o menu de pausa durante Defesa e Invasão. O menu permite continuar, reiniciar, abrir a validação, voltar à seleção de modo ou sair.
 - Patentes, recorde, convergência, entrada, quebra de segmento, mudança de fase, derrota e absorção de núcleo possuem assinaturas sonoras procedurais próprias.
 - Congelamento de impacto, tremor controlado, câmera lenta contextual, apresentações exclusivas Lendária e Heroica, slam de multiplicador e chamadas seletivas de dano crítico.
-- Placar e corredor percorrem cinco temas cromáticos em marcos de pontuação; plasma e corrente elétrica possuem representação direta no campo.
+- Placar e corredor percorrem cinco cenários pintados em marcos de pontuação; plasma e corrente elétrica possuem representação direta no campo.
 - Tela detalhada de resultado e reinício imediato.
 - Simulação limitada a 180 inimigos ativos; risco e milhares de tiros continuam escalando numericamente sem criar um objeto visual por bala.
 
 Identidade narrativa, arte final, áudio ambiente e metaprogressão de desbloqueios ainda serão decididos.
+
+Créditos e licenças dos assets adicionais ficam na pasta `LICENSES`.
 
 ## Validar
 

@@ -1,9 +1,41 @@
 extends Node2D
 
+const ReviewPolicy = preload("res://scripts/review_policy.gd")
+
 const PORTAL_X := 74.0
 const PLAYER_X := 1160.0
 const LANE_Y := 390.0
 const CORRIDOR_LENGTH := 1000.0
+const MAX_SPRITE_VFX := 96
+const VFX_SPECS := {
+	"small_hit": {"path": "res://assets/vfx/small_hit.png", "columns": 6, "rows": 5, "frames": 30, "duration": 0.34},
+	"big_hit": {"path": "res://assets/vfx/big_hit.png", "columns": 6, "rows": 5, "frames": 30, "duration": 0.52},
+	"charged": {"path": "res://assets/vfx/charged.png", "columns": 7, "rows": 6, "frames": 40, "duration": 0.72},
+	"impact": {"path": "res://assets/vfx/impact.png", "columns": 6, "rows": 5, "frames": 30, "duration": 0.48},
+	"electric_shield": {"path": "res://assets/vfx/electric_shield.png", "columns": 6, "rows": 5, "frames": 30, "duration": 0.58},
+	"explosion": {"path": "res://assets/vfx/explosion.png", "columns": 6, "rows": 5, "frames": 30, "duration": 0.62},
+	"hyperspeed": {"path": "res://assets/vfx/hyperspeed.png", "columns": 6, "rows": 5, "frames": 30, "duration": 0.52},
+	"vortex": {"path": "res://assets/vfx/vortex.png", "columns": 6, "rows": 5, "frames": 30, "duration": 0.72},
+	"anima": {"path": "res://assets/vfx/anima.png", "columns": 6, "rows": 5, "frames": 30, "duration": 0.78},
+	"constellation": {"path": "res://assets/vfx/constellation.png", "columns": 6, "rows": 5, "frames": 30, "duration": 0.82},
+	"magma": {"path": "res://assets/vfx/magma.png", "columns": 6, "rows": 5, "frames": 30, "duration": 0.72},
+	"tentacles": {"path": "res://assets/vfx/tentacles.png", "columns": 6, "rows": 5, "frames": 30, "duration": 0.82},
+	"wheel": {"path": "res://assets/vfx/wheel.png", "columns": 6, "rows": 5, "frames": 30, "duration": 0.74},
+}
+const VFX_REVIEW_IDS := {
+	"small_hit": "vfx_small_hit", "big_hit": "vfx_big_hit", "charged": "vfx_charged",
+	"impact": "vfx_impact", "electric_shield": "vfx_shield", "explosion": "vfx_explosion",
+	"hyperspeed": "vfx_hyperspeed", "vortex": "vfx_vortex", "anima": "vfx_anima",
+	"constellation": "vfx_constellation", "magma": "vfx_magma", "tentacles": "vfx_tentacles",
+	"wheel": "vfx_wheel",
+}
+const ENEMY_REVIEW_IDS := {
+	"eye_drone": "enemy_eye_drone", "quad_shell": "enemy_quad_shell", "trilobite": "enemy_trilobite",
+	"imp": "enemy_imp", "puglin": "enemy_puglin", "shell_skull": "enemy_shell_skull",
+	"spider": "enemy_spider", "eye_cake": "enemy_eye_cake", "alien_bulb": "enemy_alien_bulb",
+	"wasp": "enemy_wasp", "frog": "enemy_frog", "rat": "enemy_rat",
+	"snake": "enemy_snake", "snake_angry": "enemy_snake_angry",
+}
 
 var model
 var ambient_time := 0.0
@@ -12,7 +44,6 @@ var fire_bullets := 1
 var fire_projectiles := 1
 var fire_target_x := 0.0
 var fire_tier := 0
-var bursts: Array[Dictionary] = []
 var level_flash := 0.0
 var shake_remaining := 0.0
 var shake_duration := 0.0
@@ -32,13 +63,25 @@ var score_bloom_remaining := 0.0
 var score_bloom_stage := 0
 var spectrum_remaining := 0.0
 var player_art: Texture2D
+var player_body_art: Texture2D
 var portal_art: Texture2D
 var boss_art: Dictionary = {}
+var enemy_art: Dictionary = {}
+var background_art: Array[Texture2D] = []
 var boss_convergence_remaining := 0.0
 var boss_signal_remaining := 0.0
+var vfx_textures: Dictionary = {}
+var sprite_vfx: Array[Dictionary] = []
+var projectile_trails: Array[Dictionary] = []
+var review_policy
+var edge_pulse_remaining := 0.0
+var edge_pulse_duration := 0.0
+var edge_pulse_color := Color("#FFF27A")
 
 func _ready() -> void:
+	review_policy = ReviewPolicy.new()
 	player_art = load("res://assets/art/runtime/player_ship_left.png") as Texture2D
+	player_body_art = load("res://assets/art/player/player_guardian.png") as Texture2D
 	portal_art = load("res://assets/art/runtime/portal_core.png") as Texture2D
 	boss_art = {
 		"leviathan": load("res://assets/art/bosses/runtime/boss_leviathan.png") as Texture2D,
@@ -46,10 +89,35 @@ func _ready() -> void:
 		"eye": load("res://assets/art/bosses/runtime/boss_eye.png") as Texture2D,
 		"serpent": load("res://assets/art/bosses/runtime/boss_serpent.png") as Texture2D,
 	}
+	enemy_art = {
+		"eye_drone": load("res://assets/art/enemies/enemy_eye_drone.png") as Texture2D,
+		"quad_shell": load("res://assets/art/enemies/enemy_quad_shell.png") as Texture2D,
+		"trilobite": load("res://assets/art/enemies/enemy_trilobite.png") as Texture2D,
+		"imp": load("res://assets/art/enemies/enemy_imp.png") as Texture2D,
+		"puglin": load("res://assets/art/enemies/enemy_puglin.png") as Texture2D,
+		"shell_skull": load("res://assets/art/enemies/enemy_shell_skull.png") as Texture2D,
+		"spider": load("res://assets/art/enemies/enemy_spider.png") as Texture2D,
+		"eye_cake": load("res://assets/art/enemies/enemy_eye_cake.png") as Texture2D,
+		"alien_bulb": load("res://assets/art/enemies/enemy_alien_bulb.png") as Texture2D,
+		"wasp": load("res://assets/art/enemies/enemy_wasp.png") as Texture2D,
+		"frog": load("res://assets/art/enemies/enemy_frog.png") as Texture2D,
+		"rat": load("res://assets/art/enemies/enemy_rat.png") as Texture2D,
+		"snake": load("res://assets/art/enemies/enemy_snake.png") as Texture2D,
+		"snake_angry": load("res://assets/art/enemies/enemy_snake_angry.png") as Texture2D,
+	}
+	background_art = [
+		load("res://assets/art/backgrounds/biome_cyan.png") as Texture2D,
+		load("res://assets/art/backgrounds/biome_forge.png") as Texture2D,
+		load("res://assets/art/backgrounds/biome_magenta.png") as Texture2D,
+		load("res://assets/art/backgrounds/biome_ruby.png") as Texture2D,
+		load("res://assets/art/backgrounds/biome_solar.png") as Texture2D,
+	]
+	for effect_id in VFX_SPECS:
+		var spec: Dictionary = VFX_SPECS[effect_id]
+		vfx_textures[effect_id] = load(str(spec.path)) as Texture2D
 
 func set_model(model_value) -> void:
 	model = model_value
-	bursts.clear()
 	fire_remaining = 0.0
 	electric_arcs.clear()
 	mechanic_beams.clear()
@@ -65,6 +133,10 @@ func set_model(model_value) -> void:
 	spectrum_remaining = 0.0
 	boss_convergence_remaining = 0.0
 	boss_signal_remaining = 0.0
+	edge_pulse_remaining = 0.0
+	edge_pulse_duration = 0.0
+	sprite_vfx.clear()
+	projectile_trails.clear()
 	position = Vector2.ZERO
 	queue_redraw()
 
@@ -85,6 +157,7 @@ func _process(delta: float) -> void:
 	spectrum_remaining = maxf(0.0, spectrum_remaining - delta)
 	boss_convergence_remaining = maxf(0.0, boss_convergence_remaining - delta)
 	boss_signal_remaining = maxf(0.0, boss_signal_remaining - delta)
+	edge_pulse_remaining = maxf(0.0, edge_pulse_remaining - delta)
 	for arc in electric_arcs:
 		arc.life = float(arc.life) - delta
 	electric_arcs = electric_arcs.filter(func(arc: Dictionary) -> bool: return float(arc.life) > 0.0)
@@ -103,9 +176,15 @@ func _process(delta: float) -> void:
 		position = Vector2.ZERO
 		shake_strength = 0.0
 		shake_duration = 0.0
-	for burst in bursts:
-		burst.life = float(burst.life) - delta
-	bursts = bursts.filter(func(burst: Dictionary) -> bool: return float(burst.life) > 0.0)
+	for effect in sprite_vfx:
+		if float(effect.get("delay", 0.0)) > 0.0:
+			effect.delay = float(effect.delay) - delta
+		else:
+			effect.life = float(effect.life) - delta
+	sprite_vfx = sprite_vfx.filter(func(effect: Dictionary) -> bool: return float(effect.life) > 0.0)
+	for trail in projectile_trails:
+		trail.life = float(trail.life) - delta
+	projectile_trails = projectile_trails.filter(func(trail: Dictionary) -> bool: return float(trail.life) > 0.0)
 	queue_redraw()
 
 func play_event(event: Dictionary) -> void:
@@ -116,6 +195,16 @@ func play_event(event: Dictionary) -> void:
 			fire_projectiles = int(event.get("projectiles", 1))
 			fire_target_x = float(event.get("target_x", 0.0))
 			fire_tier = int(event.get("visual_tier", 0))
+			if _shot_style_allowed(event):
+				_add_projectile_trail(event)
+			var shot_color := Color.from_hsv(fmod(0.47 + float(int(event.get("serial", 0)) % 7) * 0.08, 1.0), 0.72, 1.0)
+			_spawn_sprite_vfx("small_hit", fire_target_x, 118.0 + fire_tier * 16.0, shot_color)
+			if int(event.get("serial", 0)) % 2 == 0:
+				_spawn_sprite_vfx("hyperspeed", lerpf(fire_target_x, 1000.0, 0.5), 210.0 + fire_tier * 22.0, Color(shot_color, 0.78), -18.0)
+			if bool(event.get("critical", false)):
+				_spawn_sprite_vfx("big_hit", fire_target_x, 174.0 + fire_tier * 14.0, Color("#FFF27A"))
+			if fire_tier >= 2 and int(event.get("serial", 0)) % 4 == 0:
+				_spawn_sprite_vfx("charged", 1000.0, 118.0 + fire_tier * 9.0, Color("#66F7FF"), -24.0)
 			var layers := maxi(1, int(event.get("electric_layers", 1)))
 			var previous_x := fire_target_x
 			for chain_x in event.get("chain_targets", []):
@@ -130,61 +219,83 @@ func play_event(event: Dictionary) -> void:
 			for portal_shot in event.get("portal_shots", []):
 				mechanic_beams.append({"kind": "portal", "from": float(portal_shot.from), "to": float(portal_shot.to), "lane": int(portal_shot.get("lane", 0)), "power": int(portal_shot.get("power", 1)), "phase": int(portal_shot.get("portal_id", 0)), "life": 0.18, "max_life": 0.18})
 			for mirror_shot in event.get("mirror_shots", []):
-				mechanic_beams.append({"kind": "mirror", "from": float(mirror_shot.from), "mirror": float(mirror_shot.mirror), "to": float(mirror_shot.to), "lane": int(mirror_shot.get("lane", 0)), "power": int(mirror_shot.get("power", 1)), "phase": int(mirror_shot.get("mirror_id", 0)), "growth": float(mirror_shot.get("growth", 1.0)), "life": 0.20, "max_life": 0.20})
+				mechanic_beams.append({"kind": "mirror", "from": float(mirror_shot.from), "mirror": float(mirror_shot.mirror), "to": float(mirror_shot.to), "lane": int(mirror_shot.get("lane", 0)), "power": int(mirror_shot.get("power", 1)), "phase": int(mirror_shot.get("mirror_id", 0)), "growth": float(mirror_shot.get("growth", 1.0)), "life": 0.48, "max_life": 0.48})
+				_spawn_sprite_vfx("impact", float(mirror_shot.mirror), 112.0, Color("#B8FFFF"), 48.0 + int(mirror_shot.get("lane", 0)) * 48.0)
+				_spawn_sprite_vfx("small_hit", float(mirror_shot.to), 104.0, Color("#FF8FF5"), 0.0, 0.08)
 			if bool(event.get("railgun", false)):
 				_trigger_shake(4.5, 0.13)
 			if bool(event.get("jackpot", false)):
 				_trigger_shake(7.0, 0.18)
 		"kill":
-			bursts.append({
-				"x": _world_x(float(event.get("x", 0.0))),
-				"life": 0.34,
-				"max_life": 0.34,
-				"elite": bool(event.get("elite", false)),
-			})
+			_spawn_sprite_vfx("big_hit", float(event.get("x", 0.0)), 132.0 if bool(event.get("elite", false)) else 86.0, Color("#FFF27A") if bool(event.get("elite", false)) else Color("#62F5FF"))
+			_spawn_sprite_vfx("small_hit", float(event.get("x", 0.0)), 106.0 if bool(event.get("elite", false)) else 74.0, Color("#FFF27A") if bool(event.get("elite", false)) else Color("#62F5FF"))
+			if bool(event.get("elite", false)):
+				_spawn_sprite_vfx("impact", float(event.get("x", 0.0)), 152.0, Color("#FFF27A"))
 		"level":
 			level_flash = 0.75
+		"combo_tier":
+			var multiplier := maxf(2.0, float(event.get("multiplier", 2.0)))
+			_celebrate(clampi(1 + int(log(multiplier) / log(4.0)), 1, 3), Color("#FF6EB4"))
 		"split":
-			bursts.append({
-				"x": _world_x(float(event.get("x", 0.0))),
-				"life": 0.26,
-				"max_life": 0.26,
-				"elite": false,
-				"color": Color("#FF9B82"),
-			})
+			_spawn_sprite_vfx("small_hit", float(event.get("x", 0.0)), 82.0, Color("#FF9B82"))
 		"shield_break":
 			_add_burst(float(event.get("x", 0.0)), Color("#76C7FF"), 45.0)
+			_spawn_sprite_vfx("electric_shield", float(event.get("x", 0.0)), 108.0)
 			_trigger_shake(3.5, 0.12)
 		"armor_break", "stage_break":
 			_add_burst(float(event.get("x", 0.0)), Color("#E7EDF2"), 58.0)
+			_spawn_sprite_vfx("impact", float(event.get("x", 0.0)), 104.0, Color("#DFFFFF"))
 			_trigger_shake(5.0, 0.15)
 		"execution":
 			_add_burst(float(event.get("x", 0.0)), Color("#FF3E66"), 72.0)
+			_spawn_sprite_vfx("impact", float(event.get("x", 0.0)), 138.0, Color("#FF6B8A"))
 			_trigger_shake(7.0, 0.18)
 		"death_burst":
 			_add_burst(float(event.get("x", 0.0)), Color("#FFCA3A"), float(event.get("radius", 72.0)) * 0.55)
+			_spawn_sprite_vfx("explosion", float(event.get("x", 0.0)), minf(178.0, float(event.get("radius", 72.0)) * 1.25))
 			_trigger_shake(5.5, 0.14)
 			distortion_remaining = maxf(distortion_remaining, 0.24)
 		"fusion":
 			_add_burst(float(event.get("x", 0.0)), Color("#D77BFF"), 76.0)
+			_spawn_sprite_vfx("constellation", float(event.get("x", 0.0)), 142.0, Color("#D77BFF"), -32.0)
+			_spawn_sprite_vfx("impact", float(event.get("x", 0.0)), 112.0, Color("#F5C8FF"), 18.0, 0.08)
 			_trigger_shake(5.0, 0.2)
-		"incubate": _add_burst(float(event.get("x", 0.0)), Color("#E8A6FF"), 30.0)
-		"enrage": _add_burst(float(event.get("x", 0.0)), Color("#FF3E66"), 42.0)
+		"incubate":
+			_add_burst(float(event.get("x", 0.0)), Color("#E8A6FF"), 30.0)
+			_spawn_sprite_vfx("electric_shield", float(event.get("x", 0.0)), 84.0, Color("#E8A6FF"))
+		"enrage":
+			_add_burst(float(event.get("x", 0.0)), Color("#FF3E66"), 42.0)
+			_spawn_sprite_vfx("impact", float(event.get("x", 0.0)), 92.0, Color("#FF3E66"))
 		"massacre":
 			_add_burst(float(event.get("x", 0.0)), Color("#FFB547"), 96.0)
+			_spawn_sprite_vfx("explosion", float(event.get("x", 0.0)), 178.0, Color("#FFF27A"))
+			_spawn_sprite_vfx("magma", float(event.get("x", 0.0)), 210.0, Color("#FF7A32"), 18.0, 0.08)
+			_spawn_sprite_vfx("constellation", float(event.get("x", 0.0)), 228.0, Color("#FFF27A"), -38.0, 0.14)
 			_trigger_shake(9.0, 0.23)
-		"overdrive": _trigger_shake(4.0, 0.28)
+		"overdrive":
+			_spawn_sprite_vfx("constellation", 320.0, 192.0, Color("#FFB547"), -20.0)
+			spectrum_remaining = maxf(spectrum_remaining, 0.42)
+			_trigger_shake(4.0, 0.28)
 		"plasma_beam":
 			plasma_remaining = 0.28
 			distortion_remaining = 0.32
+			_spawn_sprite_vfx("impact", 370.0, 126.0, Color("#8DFFFF"))
+			_spawn_sprite_vfx("impact", 610.0, 154.0, Color("#FF8FF5"), 8.0, 0.06)
+			_spawn_sprite_vfx("constellation", 500.0, 210.0, Color("#FFFFFF"), -44.0, 0.1)
 			_trigger_shake(10.0, 0.25)
 		"orbital_strike":
 			orbital_remaining = 0.42
 			orbital_x = float(event.get("x", 0.0))
 			_add_burst(orbital_x, Color("#FFB547"), float(event.get("radius", 135.0)) * 0.7)
+			_spawn_sprite_vfx("explosion", orbital_x, minf(240.0, float(event.get("radius", 135.0)) * 1.45))
+			_spawn_sprite_vfx("magma", orbital_x, minf(280.0, float(event.get("radius", 135.0)) * 1.7), Color("#FFB547"), 18.0)
 			_trigger_shake(11.0, 0.28)
 		"temporal_reversal":
 			temporal_remaining = 0.46
+			_spawn_sprite_vfx("hyperspeed", 500.0, 540.0, Color("#B99CFF"))
+			_spawn_sprite_vfx("constellation", 500.0, 260.0, Color("#B99CFF"), -42.0)
+			_spawn_sprite_vfx("small_hit", 360.0, 92.0, Color("#8DFFFF"), 10.0, 0.05)
+			_spawn_sprite_vfx("small_hit", 640.0, 92.0, Color("#FF8FF5"), -10.0, 0.1)
 			_trigger_shake(6.0, 0.24)
 		"score_overflow":
 			score_bloom_stage = int(event.get("stage", score_bloom_stage))
@@ -194,13 +305,20 @@ func play_event(event: Dictionary) -> void:
 			_trigger_shake(6.5, 0.18)
 		"theme_shift":
 			theme_flash = 0.65
+			_spawn_sprite_vfx("constellation", 500.0, 520.0, _theme_palette().accent, -54.0)
 			_trigger_shake(5.0, 0.3)
 		"portal_open":
 			var portal: Dictionary = event.get("portal", {})
 			_add_burst(float(portal.get("x", 0.0)), Color("#D46BFF"), 46.0)
+			_spawn_sprite_vfx("vortex", float(portal.get("x", 0.0)), 118.0, Color("#E8A6FF"), -48.0)
+			_spawn_sprite_vfx("tentacles", float(portal.get("x", 0.0)), 152.0, Color("#D77BFF"), -22.0)
+			_spawn_sprite_vfx("electric_shield", float(portal.get("x", 0.0)), 126.0, Color("#D77BFF"), -42.0)
+			_spawn_sprite_vfx("constellation", float(portal.get("x", 0.0)), 174.0, Color("#E8A6FF"), -62.0, 0.08)
 		"portal_overcharge":
 			var portal: Dictionary = event.get("portal", {})
 			_add_burst(float(portal.get("x", 0.0)), Color("#FF55E8"), 76.0)
+			_spawn_sprite_vfx("explosion", float(portal.get("x", 0.0)), 148.0, Color("#FF55E8"))
+			_spawn_sprite_vfx("constellation", float(portal.get("x", 0.0)), 192.0, Color("#FFFFFF"), -40.0, 0.08)
 			distortion_remaining = maxf(distortion_remaining, 0.18)
 			_trigger_shake(5.5, 0.16)
 		"portal_power_echo":
@@ -209,12 +327,17 @@ func play_event(event: Dictionary) -> void:
 		"mirror_open":
 			var mirror: Dictionary = event.get("mirror", {})
 			_add_burst(float(mirror.get("x", 0.0)), Color("#DFFFFF"), 38.0)
+			_spawn_sprite_vfx("electric_shield", float(mirror.get("x", 0.0)), 96.0, Color("#DFFFFF"), -24.0)
+			_spawn_sprite_vfx("constellation", float(mirror.get("x", 0.0)), 124.0, Color("#FF8FF5"), -36.0, 0.06)
 		"mirror_overcharge":
 			var mirror: Dictionary = event.get("mirror", {})
 			_add_burst(float(mirror.get("x", 0.0)), Color("#8DFFFF"), 68.0)
+			_spawn_sprite_vfx("impact", float(mirror.get("x", 0.0)), 134.0, Color("#FFFFFF"))
+			_spawn_sprite_vfx("electric_shield", float(mirror.get("x", 0.0)), 150.0, Color("#8DFFFF"), -18.0, 0.08)
 			_trigger_shake(4.5, 0.15)
 		"mirror_break":
 			_add_burst(float(event.get("x", 0.0)), Color("#FFFFFF"), 92.0)
+			_spawn_sprite_vfx("impact", float(event.get("x", 0.0)), 156.0, Color("#DFFFFF"))
 			distortion_remaining = maxf(distortion_remaining, 0.34)
 			_trigger_shake(9.0, 0.22)
 		"electric_circuit":
@@ -227,7 +350,10 @@ func play_event(event: Dictionary) -> void:
 			_trigger_shake(8.0, 0.2)
 		"emergency_shot":
 			_add_burst(float(event.get("x", 0.0)), Color("#FF3E66"), 58.0)
-		"sequence_guard": _trigger_shake(3.0, 0.12)
+		"sequence_guard":
+			_spawn_sprite_vfx("wheel", 940.0, 142.0, Color("#8DFFFF"), -24.0)
+			_spawn_sprite_vfx("electric_shield", 940.0, 128.0, Color("#8DFFFF"), -22.0)
+			_trigger_shake(3.0, 0.12)
 		"projectile_spectrum":
 			spectrum_remaining = 0.72
 			theme_flash = maxf(theme_flash, 0.34)
@@ -247,15 +373,22 @@ func play_event(event: Dictionary) -> void:
 		"heroic_evolution":
 			heroic_freeze_remaining = 0.75
 			distortion_remaining = 0.55
+			_spawn_sprite_vfx("anima", 500.0, 420.0, Color("#FFFFFF"), -42.0)
+			_spawn_sprite_vfx("constellation", 500.0, 390.0, Color("#FFFFFF"), -48.0)
+			_spawn_sprite_vfx("explosion", 500.0, 198.0, Color("#DFFFFF"), 12.0, 0.1)
 			_trigger_shake(14.0, 0.4)
+			_celebrate(4, Color("#DFFFFF"))
 		"rank_up":
 			spectrum_remaining = maxf(spectrum_remaining, 0.9)
 			theme_flash = maxf(theme_flash, 0.72)
+			_spawn_sprite_vfx("constellation", 500.0, 440.0, _score_rank_color(int(event.get("index", 0))), -48.0)
 			_trigger_shake(8.0 + int(event.get("index", 0)) * 1.2, 0.28)
+			_celebrate(clampi(2 + int(event.get("index", 0)) / 2, 2, 4), _score_rank_color(int(event.get("index", 0))))
 		"record_broken":
 			score_bloom_remaining = maxf(score_bloom_remaining, 0.9)
 			distortion_remaining = maxf(distortion_remaining, 0.28)
 			_trigger_shake(10.0, 0.32)
+			_celebrate(4, Color("#FFF27A"))
 		"boss_convergence":
 			boss_convergence_remaining = 1.15
 			distortion_remaining = maxf(distortion_remaining, 0.7)
@@ -266,15 +399,22 @@ func play_event(event: Dictionary) -> void:
 			theme_flash = maxf(theme_flash, 0.85)
 			distortion_remaining = maxf(distortion_remaining, 0.42)
 			_add_burst(float(event.get("x", 220.0)), Color("#D8F58A"), 150.0)
+			_spawn_sprite_vfx("vortex", float(event.get("x", 220.0)), 220.0, Color("#D8F58A"))
+			_spawn_sprite_vfx("constellation", float(event.get("x", 220.0)), 250.0, Color("#D8F58A"), -48.0)
+			_spawn_sprite_vfx("impact", float(event.get("x", 220.0)), 192.0, Color("#FFFFFF"), 18.0, 0.08)
+			_spawn_sprite_vfx("explosion", float(event.get("x", 220.0)), 220.0, Color("#E9FF9A"), 30.0, 0.16)
 			_trigger_shake(18.0, 0.62)
 		"boss_segment_break":
 			_add_burst(float(event.get("x", 0.0)), Color("#E9FF9A"), 82.0)
+			_spawn_sprite_vfx("impact", float(event.get("x", 0.0)), 138.0, Color("#FFFFFF"))
+			_spawn_sprite_vfx("explosion", float(event.get("x", 0.0)), 162.0, Color("#E9FF9A"), 12.0, 0.08)
 			distortion_remaining = maxf(distortion_remaining, 0.18)
 			_trigger_shake(8.0, 0.2)
 		"boss_phase":
 			boss_signal_remaining = 0.72
 			distortion_remaining = maxf(distortion_remaining, 0.5)
 			_add_burst(float(event.get("x", 0.0)), Color("#FFFFFF"), 128.0)
+			_spawn_sprite_vfx("explosion", float(event.get("x", 0.0)), 210.0, Color("#E9FF9A"))
 			_trigger_shake(15.0, 0.42)
 		"boss_defeated":
 			boss_signal_remaining = 1.4
@@ -282,6 +422,7 @@ func play_event(event: Dictionary) -> void:
 			spectrum_remaining = maxf(spectrum_remaining, 1.2)
 			distortion_remaining = maxf(distortion_remaining, 0.72)
 			_trigger_shake(22.0, 0.75)
+			_celebrate(5, Color("#E9FF9A"))
 		"near_breach", "near_breach_kill":
 			_add_burst(float(event.get("x", 900.0)), Color("#FF506D"), 92.0)
 			theme_flash = maxf(theme_flash, 0.52)
@@ -304,6 +445,7 @@ func play_event(event: Dictionary) -> void:
 			theme_flash = 1.0
 			_add_burst(1000.0, Color("#FFF27A"), 190.0)
 			_trigger_shake(24.0, 0.85)
+			_celebrate(5, Color("#FFF27A"))
 		"invasion_evolution", "close_evolution":
 			spectrum_remaining = maxf(spectrum_remaining, 0.9)
 			theme_flash = maxf(theme_flash, 0.72)
@@ -313,13 +455,55 @@ func play_event(event: Dictionary) -> void:
 			_trigger_shake(16.0, 0.48)
 
 func _add_burst(logical_x: float, color: Color, radius: float) -> void:
-	bursts.append({
+	var effect_id := "small_hit"
+	if radius >= 100.0:
+		effect_id = "explosion"
+	elif radius >= 52.0:
+		effect_id = "impact"
+	_spawn_sprite_vfx(effect_id, logical_x, clampf(radius * 1.55, 68.0, 260.0), color)
+
+func _shot_style_allowed(event: Dictionary) -> bool:
+	if review_policy == null:
+		return true
+	var review_id := "shot_common"
+	if bool(event.get("railgun", false)):
+		review_id = "shot_railgun"
+	elif int(event.get("projectiles", 1)) >= 3:
+		review_id = "shot_multishot"
+	return review_policy.is_allowed(review_id)
+
+func _add_projectile_trail(event: Dictionary) -> void:
+	if projectile_trails.size() >= 18:
+		projectile_trails.pop_front()
+	projectile_trails.append({
+		"from": Vector2(PLAYER_X - 48.0, LANE_Y - 24.0),
+		"to": Vector2(_world_x(float(event.get("target_x", 0.0))), LANE_Y),
+		"life": 0.18,
+		"max_life": 0.18,
+		"tier": int(event.get("visual_tier", 0)),
+		"projectiles": maxi(1, int(event.get("projectiles", 1))),
+		"serial": int(event.get("serial", 0)),
+		"critical": bool(event.get("critical", false)),
+	})
+
+func _spawn_sprite_vfx(effect_id: String, logical_x: float, size: float, tint: Color = Color.WHITE, y_offset: float = 0.0, delay: float = 0.0) -> void:
+	if not VFX_SPECS.has(effect_id) or not vfx_textures.has(effect_id) or vfx_textures[effect_id] == null:
+		return
+	var review_id := str(VFX_REVIEW_IDS.get(effect_id, ""))
+	if review_policy != null and not review_id.is_empty() and review_policy.is_rejected(review_id):
+		return
+	if sprite_vfx.size() >= MAX_SPRITE_VFX:
+		sprite_vfx.pop_front()
+	var duration := float(VFX_SPECS[effect_id].duration)
+	sprite_vfx.append({
+		"id": effect_id,
 		"x": _world_x(logical_x),
-		"life": 0.38,
-		"max_life": 0.38,
-		"elite": false,
-		"color": color,
-		"radius": radius,
+		"y": LANE_Y - 6.0 + y_offset,
+		"size": size,
+		"tint": tint,
+		"life": duration,
+		"max_life": duration,
+		"delay": delay,
 	})
 
 func _trigger_shake(strength: float, duration: float) -> void:
@@ -329,7 +513,6 @@ func _trigger_shake(strength: float, duration: float) -> void:
 
 func _draw() -> void:
 	_draw_background()
-	_draw_portal()
 	_draw_lane()
 	if model != null:
 		_draw_constructs()
@@ -339,7 +522,7 @@ func _draw() -> void:
 		_draw_mechanic_beams()
 		_draw_electric_arcs()
 	_draw_player()
-	_draw_bursts()
+	_draw_sprite_vfx()
 	_draw_boss_signal()
 	if level_flash > 0.0:
 		draw_rect(Rect2(Vector2.ZERO, Vector2(1280, 720)), Color(0.10, 0.78, 0.76, level_flash * 0.08), true)
@@ -354,37 +537,69 @@ func _draw() -> void:
 		_draw_projectile_spectrum()
 	_draw_distortion()
 	_draw_heroic_rupture()
+	_draw_edge_pulse()
+
+func _draw_sprite_vfx() -> void:
+	for effect in sprite_vfx:
+		if float(effect.get("delay", 0.0)) > 0.0:
+			continue
+		var effect_id := str(effect.id)
+		var spec: Dictionary = VFX_SPECS[effect_id]
+		var texture: Texture2D = vfx_textures[effect_id]
+		var columns := int(spec.columns)
+		var rows := int(spec.rows)
+		var frame_count := int(spec.frames)
+		var duration := float(effect.max_life)
+		var progress := clampf(1.0 - float(effect.life) / duration, 0.0, 0.9999)
+		var frame := mini(frame_count - 1, int(progress * frame_count))
+		var texture_size := texture.get_size()
+		var cell_size := Vector2(texture_size.x / columns, texture_size.y / rows)
+		var row := mini(rows - 1, floori(float(frame) / float(columns)))
+		var source := Rect2(Vector2((frame % columns) * cell_size.x, row * cell_size.y), cell_size)
+		var width := float(effect.size)
+		var draw_size := Vector2(width, width * cell_size.y / cell_size.x)
+		var center := Vector2(float(effect.x), float(effect.y))
+		var fade := clampf(float(effect.life) / maxf(0.12, duration * 0.3), 0.0, 1.0)
+		draw_texture_rect_region(texture, Rect2(center - draw_size * 0.5, draw_size), source, Color(effect.tint, fade))
+
+func _draw_edge_pulse() -> void:
+	if edge_pulse_remaining <= 0.0:
+		return
+	var ratio := edge_pulse_remaining / maxf(0.01, edge_pulse_duration)
+	var width := 16.0 + (1.0 - ratio) * 36.0
+	var color := Color(edge_pulse_color, ratio * 0.42)
+	draw_rect(Rect2(0.0, 0.0, 1280.0, width), color, true)
+	draw_rect(Rect2(0.0, 720.0 - width, 1280.0, width), color, true)
+	draw_rect(Rect2(0.0, width, width, 720.0 - width * 2.0), color, true)
+	draw_rect(Rect2(1280.0 - width, width, width, 720.0 - width * 2.0), color, true)
+
+func _celebrate(intensity: int, color: Color = Color("#FFF27A")) -> void:
+	var count := clampi(intensity * 3, 3, 15)
+	var approved_effects := ["explosion", "impact", "constellation", "magma", "small_hit"]
+	for index in count:
+		var effect_id: String = approved_effects[index % approved_effects.size()]
+		var logical_x := fmod(93.0 + index * 181.0, 940.0) + 30.0
+		var hue := fmod(color.h + index * 0.137, 1.0)
+		var tint := Color.from_hsv(hue, 0.72, 1.0)
+		var y_offset := -175.0 + fmod(float(index * 73), 310.0)
+		_spawn_sprite_vfx(effect_id, logical_x, 120.0 + intensity * 22.0 + (index % 3) * 18.0, tint, y_offset, index * 0.065)
+	edge_pulse_color = color
+	edge_pulse_duration = 0.42 + intensity * 0.13
+	edge_pulse_remaining = edge_pulse_duration
 
 func _draw_background() -> void:
-	var palette := _theme_palette()
-	var top: Color = palette.top
-	var bottom: Color = palette.bottom
-	for band in 18:
-		var ratio := float(band) / 17.0
-		draw_rect(Rect2(0, band * 40, 1280, 42), top.lerp(bottom, ratio), true)
-	var grid_alpha := 0.055 + sin(ambient_time * 0.8) * 0.012
-	for x in range(0, 1281, 64):
-		draw_line(Vector2(x, 0), Vector2(x, 720), Color(palette.accent, grid_alpha), 1.0)
-	for y in range(0, 721, 64):
-		draw_line(Vector2(0, y), Vector2(1280, y), Color(palette.accent, grid_alpha), 1.0)
-	for x in range(-200, 1500, 180):
-		draw_line(Vector2(x, 720), Vector2(x + 330, 440), Color(palette.accent, 0.07), 2.0)
+	var stage := clampi(int(model.score_theme_stage) if model != null else 0, 0, background_art.size() - 1)
+	var texture := background_art[stage] if stage < background_art.size() else null
+	if texture != null:
+		draw_texture_rect(texture, Rect2(0, 0, 1280, 720), false, Color(0.78, 0.82, 0.86, 1.0))
+		draw_rect(Rect2(0, 0, 1280, 720), Color(0.005, 0.012, 0.02, 0.16), true)
+	else:
+		draw_rect(Rect2(0, 0, 1280, 720), Color("#07121A"), true)
 
 func _draw_lane() -> void:
 	var palette := _theme_palette()
 	var invasion: bool = model != null and model.has_method("is_invasion_mode") and bool(model.is_invasion_mode())
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(PORTAL_X, LANE_Y - 94),
-		Vector2(PLAYER_X, LANE_Y - 68),
-		Vector2(PLAYER_X, LANE_Y + 92),
-		Vector2(PORTAL_X, LANE_Y + 118),
-	]), Color(palette.lane))
-	draw_line(Vector2(PORTAL_X, LANE_Y - 94), Vector2(PLAYER_X, LANE_Y - 68), Color(palette.accent, 0.52), 3.0, true)
-	draw_line(Vector2(PORTAL_X, LANE_Y + 118), Vector2(PLAYER_X, LANE_Y + 92), Color(palette.accent, 0.52), 3.0, true)
-	for marker in 12:
-		var x := lerpf(PORTAL_X + 35.0, PLAYER_X - 35.0, marker / 11.0)
-		var pulse := 0.18 + 0.12 * sin(ambient_time * 2.1 - marker * 0.7)
-		draw_line(Vector2(x, LANE_Y + 78), Vector2(x + 24, LANE_Y + 92), Color(palette.accent, pulse), 3.0)
+	draw_rect(Rect2(PORTAL_X, LANE_Y - 70, PLAYER_X - PORTAL_X, 168), Color(0.005, 0.012, 0.018, 0.13), true)
 	var ruler_font: Font = ThemeDB.fallback_font
 	for logical_distance in [0, 250, 500, 750, 1000]:
 		var ruler_x := _world_x(float(logical_distance))
@@ -426,16 +641,9 @@ func _draw_player() -> void:
 	if player_art != null:
 		draw_texture_rect(player_art, Rect2(PLAYER_X - 156.0, LANE_Y - 78.0, 150.0, 88.0), false, Color("#FFB7C8") if invasion else Color(1.0, 1.0, 1.0, 0.90))
 	draw_circle(Vector2(PLAYER_X, LANE_Y), aura_radius, Color(0.15, 0.86, 0.78, 0.06 + tier * 0.025))
-	draw_circle(Vector2(PLAYER_X, LANE_Y + 24), 31, Color("#071116"))
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(PLAYER_X - 25, LANE_Y + 50),
-		Vector2(PLAYER_X + 27, LANE_Y + 50),
-		Vector2(PLAYER_X + 18, LANE_Y - 12),
-		Vector2(PLAYER_X - 12, LANE_Y - 30),
-	]), Color("#D7F7F0"))
-	draw_circle(Vector2(PLAYER_X + 1, LANE_Y - 45), 18, Color("#D7F7F0"))
-	draw_rect(Rect2(PLAYER_X - 45, LANE_Y - 31, 53, 13 + tier * 2), Color("#FFB547"), true)
-	draw_circle(Vector2(PLAYER_X - 46, LANE_Y - 24), 8 + tier, Color("#35F2DB"))
+	if player_body_art != null:
+		var body_tint := Color("#FFB7C8") if invasion else Color(1.0, 1.0, 1.0, 0.98)
+		draw_texture_rect(player_body_art, Rect2(PLAYER_X - 100.0, LANE_Y - 100.0, 200.0, 200.0), false, body_tint)
 
 func _draw_enemies() -> void:
 	var count: int = model.enemies.size()
@@ -457,74 +665,7 @@ func _draw_enemies() -> void:
 		if bool(enemy.get("enraged", false)):
 			draw_line(pos + Vector2(-radius - 24, -7), pos + Vector2(-radius, -7), Color("#FF3E66"), 4.0)
 			draw_line(pos + Vector2(-radius - 17, 7), pos + Vector2(-radius, 7), Color(1.0, 0.25, 0.4, 0.55), 3.0)
-		match kind:
-			"runner":
-				var diamond := PackedVector2Array([pos + Vector2(-radius, 0), pos + Vector2(0, -radius * 0.72), pos + Vector2(radius, 0), pos + Vector2(0, radius * 0.72)])
-				draw_colored_polygon(diamond, Color("#07171B"))
-				draw_polyline(diamond + PackedVector2Array([diamond[0]]), color, 3.0, true)
-				draw_line(pos + Vector2(-radius - 13, -6), pos + Vector2(-radius - 3, -6), Color(color, 0.55), 2.0)
-				draw_line(pos + Vector2(-radius - 18, 5), pos + Vector2(-radius - 3, 5), Color(color, 0.38), 2.0)
-			"splitter":
-				draw_circle(pos, radius, Color("#07171B"))
-				draw_arc(pos, radius, 0, TAU, 20, color, 3.0, true)
-				draw_circle(pos + Vector2(-6, 0), 5.0, color)
-				draw_circle(pos + Vector2(6, 0), 5.0, color)
-				draw_line(pos + Vector2(0, -radius), pos + Vector2(0, radius), Color(color, 0.7), 2.0)
-			"shielded":
-				var shield_box := Rect2(pos - Vector2(radius * 0.72, radius * 0.72), Vector2(radius * 1.44, radius * 1.44))
-				draw_rect(shield_box, Color("#07171B"), true)
-				draw_rect(shield_box, color, false, 3.0)
-				draw_arc(pos, radius + 7.0, -PI * 0.72, PI * 0.72, 18, Color("#76C7FF"), 4.0, true)
-			"regenerator":
-				draw_circle(pos, radius, Color("#07171B"))
-				draw_arc(pos, radius, 0, TAU, 20, color, 3.0, true)
-				draw_arc(pos, radius + 6.0 + sin(ambient_time * 4.0) * 2.0, 0, TAU, 20, Color(color, 0.42), 2.0, true)
-				draw_line(pos + Vector2(-7, 0), pos + Vector2(7, 0), color, 3.0)
-				draw_line(pos + Vector2(0, -7), pos + Vector2(0, 7), color, 3.0)
-			"armored":
-				draw_rect(Rect2(pos - Vector2(radius * 0.7, radius * 0.7), Vector2(radius * 1.4, radius * 1.4)), Color("#07171B"), true)
-				var plates := int(enemy.get("armor_plates", 0))
-				for plate in plates:
-					var angle_from := -PI * 0.8 + plate * PI * 0.55
-					draw_arc(pos, radius + 3.0, angle_from, angle_from + PI * 0.42, 8, color, 5.0, true)
-				draw_circle(pos, 6.0, color)
-			"unstable":
-				var diamond := PackedVector2Array([pos + Vector2(0, -radius), pos + Vector2(radius, 0), pos + Vector2(0, radius), pos + Vector2(-radius, 0)])
-				draw_colored_polygon(diamond, Color("#251B08"))
-				draw_polyline(diamond + PackedVector2Array([diamond[0]]), color, 3.0, true)
-				draw_circle(pos, 7.0 + sin(ambient_time * 7.0) * 2.0, Color("#FFF2A8"))
-			"incubator":
-				draw_circle(pos, radius, Color("#130B1C"))
-				draw_arc(pos, radius, 0, TAU, 22, color, 3.0, true)
-				for node_index in 3:
-					draw_circle(pos + Vector2.from_angle(ambient_time + node_index * TAU / 3.0) * 9.0, 3.5, Color("#F1C8FF"))
-			"colossus":
-				var stage := int(enemy.get("stage", 0))
-				var sides := maxi(4, 8 - stage * 2)
-				var shell := PackedVector2Array()
-				for side in sides:
-					shell.append(pos + Vector2.from_angle(TAU * side / sides) * radius)
-				draw_colored_polygon(shell, Color("#24100D"))
-				draw_polyline(shell + PackedVector2Array([shell[0]]), color, 5.0, true)
-				draw_circle(pos, 10.0 + stage * 3.0, Color("#FFCCB8"))
-			"berserker":
-				var spikes := PackedVector2Array()
-				for side in 12:
-					var spike_radius := radius if side % 2 == 0 else radius * 0.58
-					spikes.append(pos + Vector2.from_angle(TAU * side / 12.0) * spike_radius)
-				draw_colored_polygon(spikes, Color("#260912"))
-				draw_polyline(spikes + PackedVector2Array([spikes[0]]), color, 3.0, true)
-			"fragment", "brood":
-				var fragment_shape := PackedVector2Array([pos + Vector2(-radius, radius * 0.65), pos + Vector2(0, -radius), pos + Vector2(radius, radius * 0.65)])
-				draw_colored_polygon(fragment_shape, Color("#07171B"))
-				draw_polyline(fragment_shape + PackedVector2Array([fragment_shape[0]]), color, 2.0, true)
-			_:
-				var points := PackedVector2Array()
-				for side in 6:
-					points.append(pos + Vector2.from_angle(TAU * side / 6.0) * radius)
-				draw_colored_polygon(points, Color("#07171B"))
-				draw_polyline(points + PackedVector2Array([points[0]]), color, 3.0 if elite else 2.0, true)
-				draw_circle(pos, 6.0 if elite else 4.0, color)
+		_draw_enemy_model(kind, pos, radius, color, elite, int(enemy.id))
 		if elite or count <= 55:
 			var health_ratio := clampf(float(enemy.hp) / float(enemy.max_hp), 0.0, 1.0)
 			draw_rect(Rect2(pos.x - radius, pos.y - radius - 11, radius * 2.0, 4), Color("#071014"), true)
@@ -539,6 +680,48 @@ func _draw_enemies() -> void:
 				var armor_ratio := clampf(float(enemy.get("armor_plates", 0)) / max_plates, 0.0, 1.0)
 				draw_rect(Rect2(pos.x - radius, pos.y - radius - 17, radius * 2.0, 3), Color("#071014"), true)
 				draw_rect(Rect2(pos.x - radius, pos.y - radius - 17, radius * 2.0 * armor_ratio, 3), Color("#DDE8EF"), true)
+
+func _draw_enemy_model(kind: String, pos: Vector2, radius: float, color: Color, elite: bool, enemy_id: int) -> void:
+	var marcher_skins := ["trilobite", "eye_drone", "puglin", "rat", "frog", "snake"]
+	var art_id: String = marcher_skins[absi(enemy_id) % marcher_skins.size()]
+	match kind:
+		"runner": art_id = "wasp"
+		"splitter": art_id = "rat"
+		"fragment": art_id = "frog"
+		"regenerator": art_id = "puglin" if enemy_id % 2 == 0 else "frog"
+		"incubator": art_id = "snake"
+		"brood": art_id = "rat"
+		"shielded": art_id = "quad_shell"
+		"armored": art_id = "trilobite"
+		"unstable": art_id = "snake_angry"
+		"colossus": art_id = "snake"
+		"berserker": art_id = "snake_angry"
+	art_id = _allowed_enemy_art(art_id, enemy_id)
+	if art_id.is_empty():
+		return
+	var texture: Texture2D = enemy_art.get(art_id)
+	if texture == null:
+		return
+	var pulse := 1.0 + sin(ambient_time * 3.8 + enemy_id * 0.71) * 0.045
+	var width := maxf(34.0, radius * (3.9 if art_id in ["quad_shell", "snake", "snake_angry"] else 3.55)) * pulse
+	var height := width
+	var tint := Color(1.0, 0.9, 0.72, 1.0) if elite else Color(0.92 + color.r * 0.08, 0.92 + color.g * 0.08, 0.95 + color.b * 0.05, 0.98)
+	if elite:
+		draw_circle(pos, width * 0.42, Color(Color("#FFB547"), 0.11))
+	draw_texture_rect(texture, Rect2(pos.x - width * 0.5, pos.y - height * 0.54, width, height), false, tint)
+
+func _allowed_enemy_art(preferred_id: String, enemy_id: int) -> String:
+	if review_policy == null or review_policy.is_allowed(str(ENEMY_REVIEW_IDS.get(preferred_id, ""))):
+		return preferred_id
+	var allowed: Array[String] = []
+	for candidate in ["puglin", "eye_drone", "quad_shell", "trilobite", "wasp", "frog", "rat", "snake", "snake_angry"]:
+		if review_policy.is_allowed(str(ENEMY_REVIEW_IDS[candidate])):
+			allowed.append(candidate)
+	return allowed[absi(enemy_id) % allowed.size()] if not allowed.is_empty() else ""
+
+func _score_rank_color(index: int) -> Color:
+	var colors := [Color("#FFB547"), Color("#E8FFFF"), Color("#FFF27A"), Color("#70D7FF"), Color("#FF6EB4"), Color("#FF674D"), Color.WHITE]
+	return colors[clampi(index, 0, colors.size() - 1)]
 
 func _draw_boss_part(enemy: Dictionary, pos: Vector2) -> void:
 	var color := Color(str(enemy.get("color", "#D8F58A")))
@@ -632,20 +815,25 @@ func _draw_constructs() -> void:
 		var center := Vector2(_world_x(float(mirror.x)), LANE_Y + 48.0 + lane * 48.0)
 		var heroic := bool(mirror.get("heroic", false))
 		var tilt := float(mirror.tilt)
-		var axis := Vector2(cos(tilt), sin(tilt)) * (30.0 + minf(8.0, power * 0.8))
-		var normal := Vector2(-axis.y, axis.x).normalized()
-		var body := PackedVector2Array([
-			center - axis - normal * 5.0,
-			center + axis - normal * 5.0,
-			center + axis + normal * 5.0,
-			center - axis + normal * 5.0,
-		])
 		var mirror_color := Color.from_hsv(fmod(0.48 + float(mirror.id) * 0.083, 1.0), 0.48, 1.0)
-		draw_colored_polygon(body, Color(mirror_color, 0.48 if not heroic else 0.62))
-		draw_polyline(body + PackedVector2Array([body[0]]), Color("#FFFFFF"), 3.0 + minf(3.0, power * 0.3), true)
-		draw_line(center - axis * 0.75, center + axis * 0.75, Color("#FFFFFF"), 1.5, true)
+		var shield_texture: Texture2D = vfx_textures.get("electric_shield")
+		if shield_texture != null and (review_policy == null or review_policy.is_allowed("vfx_shield")):
+			var spec: Dictionary = VFX_SPECS.electric_shield
+			var columns := int(spec.columns)
+			var rows := int(spec.rows)
+			var frame := int(fmod(ambient_time * 18.0 + float(mirror.id) * 3.0, float(spec.frames)))
+			var cell := Vector2(shield_texture.get_width() / columns, shield_texture.get_height() / rows)
+			var source := Rect2(Vector2((frame % columns) * cell.x, floori(float(frame) / columns) * cell.y), cell)
+			var mirror_size := 78.0 + minf(20.0, power * 2.0)
+			draw_set_transform(center, tilt + PI * 0.5, Vector2(0.55, 1.0))
+			draw_texture_rect_region(shield_texture, Rect2(-mirror_size * 0.5, -mirror_size * 0.5, mirror_size, mirror_size), source, Color(mirror_color, 0.92))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		for glint in 3:
+			var angle := tilt + ambient_time * (0.65 + glint * 0.18) + glint * TAU / 3.0
+			var glint_pos := center + Vector2.from_angle(angle) * (28.0 + power)
+			draw_circle(glint_pos, 2.0 + glint, Color("#FFFFFF"))
 		if heroic:
-			draw_circle(center, 39.0 + sin(ambient_time * 6.0) * 3.0, Color(0.75, 1.0, 1.0, 0.05))
+			draw_arc(center, 42.0 + sin(ambient_time * 6.0) * 3.0, ambient_time * 2.0, ambient_time * 2.0 + PI * 1.5, 28, Color("#FFF5C7"), 3.0, true)
 		if power > 1:
 			draw_string(ThemeDB.fallback_font, center + Vector2(-18.0, 43.0), "x%d" % power, HORIZONTAL_ALIGNMENT_CENTER, 36, 12, Color("#FFFFFF"))
 
@@ -666,9 +854,20 @@ func _draw_mechanic_beams() -> void:
 				var finish := Vector2(_world_x(float(beam.to)), LANE_Y)
 				var growth := clampf(float(beam.growth), 1.0, 6.0)
 				var color := Color.from_hsv(fmod(0.48 + float(beam.get("phase", 0)) * 0.083, 1.0), 0.54, 1.0)
-				draw_line(start, reflection, Color(color, alpha * 0.32), 4.0 + growth, true)
-				draw_line(reflection, finish, Color.WHITE.lerp(color, 0.42), 2.0 + growth * 0.7, true)
-				draw_circle(reflection, 8.0 + growth * 2.0, Color(0.8, 1.0, 1.0, alpha * 0.22))
+				var phase := float(beam.get("phase", 0))
+				var bend_a := -52.0 - growth * 7.0 + sin(phase * 1.7) * 18.0
+				var bend_b := 58.0 + growth * 9.0 + cos(phase * 1.3) * 21.0
+				var curve_a := _bezier_points(start, reflection, bend_a, 20)
+				var curve_b := _bezier_points(reflection, finish, bend_b, 20)
+				_draw_prismatic_curve(curve_a, color, alpha, 5.0 + growth)
+				_draw_prismatic_curve(curve_b, Color.from_hsv(fmod(color.h + 0.16, 1.0), 0.68, 1.0), alpha, 4.0 + growth * 0.8)
+				var travel := clampf(1.0 - alpha + 0.12, 0.0, 1.0)
+				var head := _quadratic_at(start, _bezier_control(start, reflection, bend_a), reflection, travel)
+				draw_circle(head, 5.0 + growth, Color(1.0, 1.0, 1.0, alpha))
+				draw_circle(reflection, 16.0 + growth * 2.4 + sin(ambient_time * 32.0) * 4.0, Color(color, alpha * 0.30))
+				for spark in 8:
+					var direction := Vector2.from_angle(spark * TAU / 8.0 + ambient_time * 4.0 + phase)
+					draw_line(reflection + direction * 8.0, reflection + direction * (20.0 + growth * 3.0), Color(1.0, 0.88, 1.0, alpha), 2.0, true)
 			"return":
 				var targets: Array = beam.targets
 				if targets.is_empty():
@@ -679,6 +878,27 @@ func _draw_mechanic_beams() -> void:
 				points.append(Vector2(PLAYER_X - 46.0, LANE_Y - 24.0))
 				draw_polyline(points, Color(1.0, 0.46, 0.12, alpha * 0.30), 12.0, true)
 				draw_polyline(points, Color(1.0, 0.92, 0.62, alpha), 3.0, true)
+
+func _bezier_control(from: Vector2, to: Vector2, bend: float) -> Vector2:
+	var direction := (to - from).normalized()
+	var normal := Vector2(-direction.y, direction.x)
+	return from.lerp(to, 0.5) + normal * bend
+
+func _quadratic_at(from: Vector2, control: Vector2, to: Vector2, progress: float) -> Vector2:
+	var inverse := 1.0 - progress
+	return from * inverse * inverse + control * 2.0 * inverse * progress + to * progress * progress
+
+func _bezier_points(from: Vector2, to: Vector2, bend: float, segments: int) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	var control := _bezier_control(from, to, bend)
+	for index in range(segments + 1):
+		points.append(_quadratic_at(from, control, to, float(index) / float(segments)))
+	return points
+
+func _draw_prismatic_curve(points: PackedVector2Array, color: Color, alpha: float, width: float) -> void:
+	draw_polyline(points, Color(color, alpha * 0.16), width * 4.5, true)
+	draw_polyline(points, Color(color, alpha * 0.58), width * 1.75, true)
+	draw_polyline(points, Color(1.0, 1.0, 1.0, alpha * 0.95), maxf(1.5, width * 0.42), true)
 
 func _draw_electric_arcs() -> void:
 	for arc in electric_arcs:
@@ -708,32 +928,44 @@ func _draw_electric_arcs() -> void:
 			draw_line(center + direction * 8.0, center + direction * (radius + 8.0), Color(0.96, 1.0, 0.72, alpha), 2.0, true)
 
 func _draw_fire() -> void:
-	if fire_remaining <= 0.0:
-		return
-	var target := Vector2(_world_x(fire_target_x), LANE_Y)
-	var muzzle := Vector2(PLAYER_X - 45, LANE_Y - 24)
-	var strength := log(1.0 + fire_bullets) / log(10.0)
-	var width := clampf(2.0 + strength * 2.4 + fire_tier * 1.2, 2.0, 15.0)
-	var alpha := clampf(fire_remaining / 0.085, 0.0, 1.0)
-	var lines := mini(12, maxi(1, fire_projectiles))
-	for index in lines:
-		var offset := (index - (lines - 1) / 2.0) * (4.0 + fire_tier)
-		var color := Color.from_hsv(fmod(0.46 + float(index) * 0.61803398875, 1.0), 0.72, 1.0)
-		draw_line(muzzle + Vector2(0, offset), target + Vector2(0, offset * 0.35), Color(color, alpha * 0.82), width, true)
-	if fire_bullets >= 30:
-		draw_line(muzzle, target, Color(1.0, 0.70, 0.24, alpha * 0.35), width * 2.1, true)
+	for trail in projectile_trails:
+		_draw_projectile_trail(trail)
 
-func _draw_bursts() -> void:
-	for burst in bursts:
-		var ratio := 1.0 - float(burst.life) / float(burst.max_life)
-		var fallback_color := Color("#FFB547") if bool(burst.elite) else Color("#35F2DB")
-		var color_value = burst.get("color", fallback_color)
-		var color: Color = color_value if color_value is Color else Color(str(color_value))
-		color.a = 1.0 - ratio
-		var center := Vector2(float(burst.x), LANE_Y)
-		var target_radius := float(burst.get("radius", 58.0 if bool(burst.elite) else 34.0))
-		draw_circle(center, 7.0 + ratio * target_radius, Color(color, color.a * 0.09))
-		draw_arc(center, 10.0 + ratio * target_radius, 0, TAU, 24, color, 3.0, true)
+func _draw_projectile_trail(trail: Dictionary) -> void:
+	var origin: Vector2 = trail.from
+	var target: Vector2 = trail.to
+	var life_ratio := clampf(float(trail.life) / float(trail.max_life), 0.0, 1.0)
+	var tier := int(trail.tier)
+	var serial := int(trail.serial)
+	var projectile_count := mini(5, int(trail.projectiles))
+	var base_color := Color("#FFF27A") if bool(trail.critical) else Color.from_hsv(fmod(0.47 + float(serial % 7) * 0.08, 1.0), 0.72, 1.0)
+	for projectile_index in projectile_count:
+		var lane_offset := (projectile_index - (projectile_count - 1) * 0.5) * (7.0 + tier * 1.5)
+		var points := PackedVector2Array()
+		for point_index in 11:
+			var progress := float(point_index) / 10.0
+			var point := origin.lerp(target, progress)
+			var curve := sin(progress * PI) * sin(progress * 11.0 + serial * 0.73 + projectile_index) * (9.0 + tier * 2.5)
+			point.y += lane_offset * (0.35 + progress * 0.65) + curve
+			points.append(point)
+		var width := 3.0 + tier * 1.15
+		draw_polyline(points, Color(base_color, life_ratio * 0.18), width * 4.2, true)
+		draw_polyline(points, Color(base_color, life_ratio * 0.72), width * 1.6, true)
+		draw_polyline(points, Color(1.0, 1.0, 1.0, life_ratio * 0.92), maxf(1.0, width * 0.42), true)
+		var head_progress := clampf(1.15 - life_ratio + projectile_index * 0.035, 0.08, 0.96)
+		var head_index := mini(points.size() - 2, int(head_progress * float(points.size() - 1)))
+		var head := points[head_index]
+		var direction := (points[head_index + 1] - head).normalized()
+		var normal := Vector2(-direction.y, direction.x)
+		var head_size := 11.0 + tier * 2.5
+		var shard := PackedVector2Array([
+			head + direction * head_size,
+			head - direction * head_size * 0.9 + normal * head_size * 0.42,
+			head - direction * head_size * 0.45,
+			head - direction * head_size * 0.9 - normal * head_size * 0.42,
+		])
+		draw_colored_polygon(shard, Color(base_color, life_ratio * 0.9))
+		draw_polyline(shard + PackedVector2Array([shard[0]]), Color(1.0, 1.0, 1.0, life_ratio), 1.5, true)
 
 func _draw_projectile_spectrum() -> void:
 	var alpha := clampf(spectrum_remaining / 0.72, 0.0, 1.0)

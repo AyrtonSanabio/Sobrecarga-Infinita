@@ -1,0 +1,10 @@
+SOBRECARGA INFINITA - VFX ADICIONAL
+
+CodeManu - Free VFX Asset Pack
+Fonte: https://codemanu.itch.io/vfx-free-pack
+Licenca adotada: CC BY 4.0
+Licenca: https://creativecommons.org/licenses/by/4.0/
+
+Spritesheets utilizados: Impact, ElectricShield, Explosion2, Hyperspeed e TheVortex.
+Adaptacoes: selecao de quadros, escala, cor, tempo e integracao no Godot.
+Nenhum endosso do autor e implicado.

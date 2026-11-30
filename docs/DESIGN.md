@@ -129,9 +129,9 @@ O relatório é diagnóstico, não um nerf automático. Cartas de requisito tard
 
 ## Feedback audiovisual
 
-O áudio fica isolado em `scripts/audio`. Disparos escolhem camadas por cadência, projéteis, Railgun, crítico e explosivos. Vida, morte, escudo, placa e execução possuem impactos distintos. Novos patamares de combo sobem a altura da nota. Cinco loops procedurais respondem separadamente a ambiente, ritmo, poder, graves de ameaça e surto de combo/construções.
+O áudio fica isolado em `scripts/audio`. O gameplay consulta a avaliação persistida e só usa amostras marcadas como aprovadas. Atualmente `audio_armor` e `audio_execution` alimentam impactos e celebrações com pools, cooldowns e variações de afinação. Patamares de combo criam pequenas sequências ascendentes, enquanto recorde e chefe recebem uma sequência maior.
 
-Chamadas WAV substituíveis anunciam `OVERDRIVE`, `CHAIN REACTION` e `LEGENDARY`. Um inimigo nos 15% finais ativa sirene e batimento. Plasma, impacto orbital, reversão temporal, retorno, portais, espelhos, eletricidade e troca de tema possuem assinaturas procedurais próprias. Pools e cooldowns impedem a criação de uma fonte por bala. As cinco camadas musicais continuam durante drafts intermediários para não quebrar o fluxo audiovisual.
+Sons rejeitados, chamadas de voz e trilha procedural não são carregados. Eventos maiores podem reutilizar apenas as fontes aprovadas em outra afinação e volume, com uma fila curta para formar cadência sem sobrepor tudo no mesmo instante. Fechar a tela de validação recarrega imediatamente a política de aprovação.
 
 Patentes, recorde e cada etapa de chefe possuem stingers separados. A convergência combina grave ascendente e alarme; partes produzem impactos secos; mudança de fase adiciona sino dissonante; derrota combina varredura longa e acorde de recompensa. A música eleva automaticamente graves e surto enquanto uma convergência ou chefe está ativo.
 
@@ -141,7 +141,7 @@ Elites e grupos de cinco ou mais mortes congelam a simulação por 30–60 ms. R
 
 O número mostrado pode representar milhares de disparos por segundo, mas tiros são resolvidos em lotes. Retornos, reflexos e disparos de portal também são agregados em feixes transitórios. A apresentação usa poucos rastros, aumenta largura e intensidade e não cria um objeto para cada bala. Inimigos são dados da simulação e desenhados por uma única camada visual.
 
-O som de disparo é sintetizado ao iniciar o jogo. Seis players formam uma pool e rajadas sonoras são limitadas a no máximo aproximadamente 18 por segundo. Quantidade de balas altera intensidade e afinação sem criar uma fonte de áudio por projétil.
+Os arquivos de som de disparo rejeitados continuam acessíveis na galeria para comparação, mas não participam do gameplay. Para não deixar a arma muda, o tiro utiliza uma variação curta e aguda de `audio_armor`, que foi aprovado. Pools de impacto, stinger e interface evitam criar uma fonte por evento.
 
 ## Decisões provisórias
 

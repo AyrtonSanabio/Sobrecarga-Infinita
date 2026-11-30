@@ -1,0 +1,21 @@
+SOBRECARGA INFINITA - FUNDOS DE CENARIO
+
+Cinco fundos foram gerados com a ferramenta integrada imagegen (OpenAI) em
+30/11/2026 e salvos em assets/art/backgrounds. Sao imagens raster prontas;
+o jogo apenas as carrega e nao cria esses cenarios por geometria procedural.
+
+Direcao comum dos prompts:
+- corredor lateral de defesa sci-fi arcano em paisagem 16:9;
+- caminho central legivel, detalhes organicos e profundidade por camadas;
+- sem personagens, inimigos, interface, texto, numeros ou marca d'agua;
+- evitar grade, linhas retas dominantes, bolas e geometria abstrata.
+
+Variacoes geradas:
+- biome_cyan.png: laboratorio cosmico tecnorganico ciano;
+- biome_forge.png: forja alienigena vulcanica;
+- biome_magenta.png: jardim cosmico magenta;
+- biome_ruby.png: laboratorio em colapso carmesim;
+- biome_solar.png: cidadela solar acima das nuvens.
+
+Os arquivos originais gerados foram preservados no diretorio de imagens do
+perfil Codex, conforme o fluxo padrao da ferramenta.

@@ -1,0 +1,14 @@
+SOBRECARGA INFINITA - AUDIO ADICIONAL
+
+Sci-Fi Sounds, criado e distribuido por Kenney (www.kenney.nl).
+Licenca: Creative Commons Zero (CC0 1.0).
+Fonte: https://kenney.nl/assets/sci-fi-sounds
+Licenca: https://creativecommons.org/publicdomain/zero/1.0/
+
+Arquivos utilizados: variacoes de explosionCrunch, forceField, laserLarge,
+laserRetro, impactMetal e lowFrequency_explosion.
+Os nomes foram simplificados ao serem copiados para assets/audio/sfx.
+
+80 CC0 Creature SFX, pacote preservado no acervo local do Laboratorio Arcano.
+Licenca: Creative Commons Zero (CC0 1.0).
+Arquivos utilizados: variacoes de monster, hurt e roar.

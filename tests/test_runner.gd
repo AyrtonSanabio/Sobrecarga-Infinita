@@ -4,6 +4,19 @@ const UpgradeCatalog = preload("res://scripts/upgrade_catalog.gd")
 const RunModel = preload("res://scripts/run_model.gd")
 const SoundManager = preload("res://scripts/sound_manager.gd")
 const WorldView = preload("res://scripts/world_view.gd")
+const ValidationGallery = preload("res://scripts/validation_gallery.gd")
+
+class TestReviewPolicy:
+	extends RefCounted
+	var rejected := {
+		"shot_common": true, "shot_multishot": true, "shot_railgun": true,
+		"vfx_big_hit": true, "vfx_hyperspeed": true, "vfx_charged": true,
+		"vfx_vortex": true, "vfx_anima": true, "vfx_tentacles": true, "vfx_wheel": true,
+	}
+	func is_rejected(review_id: String) -> bool: return rejected.has(review_id)
+	func is_allowed(review_id: String) -> bool: return not is_rejected(review_id)
+	# Simula fontes ainda pendentes: elas devem tocar ate uma rejeicao explicita.
+	func is_approved(_review_id: String) -> bool: return false
 
 var catalog
 var failures: Array[String] = []
@@ -38,6 +51,7 @@ func _run() -> void:
 	_test_new_visual_feedback()
 	_test_shot_sound()
 	_test_audio_layers_and_danger()
+	_test_validation_gallery()
 	_test_difficulty_curve()
 	if failures.is_empty():
 		print("TESTS_OK checks=", checks)
@@ -656,13 +670,19 @@ func _test_economy_sequence_and_risk() -> void:
 func _test_new_visual_feedback() -> void:
 	var view = WorldView.new()
 	root.add_child(view)
+	view.review_policy = TestReviewPolicy.new()
 	var model = RunModel.new(catalog, 7300)
 	model.state = "combat"
 	model._apply_card(catalog.get_card("flanking_portal"))
 	model._apply_card(catalog.get_card("mirrored_gallery"))
 	view.set_model(model)
+	_check(view.vfx_textures.size() == 13 and view.vfx_textures.values().all(func(texture) -> bool: return texture != null), "Treze spritesheets de VFX devem carregar no renderer")
+	_check(view.enemy_art.size() == 14 and view.enemy_art.values().all(func(texture) -> bool: return texture != null), "Quatorze inimigos renderizados de modelos 3D devem carregar no renderer")
+	_check(view.background_art.size() == 5 and view.background_art.all(func(texture) -> bool: return texture != null), "Cinco cenarios pintados devem carregar no renderer")
+	_check(view.player_body_art != null, "O personagem renderizado do acervo deve carregar no renderer")
 	view.play_event({"type": "shot", "target_x": 700.0, "return_targets": [400.0, 600.0], "portal_shots": [{"from": 300.0, "to": 700.0}], "mirror_shots": [{"from": 1000.0, "mirror": 500.0, "to": 700.0, "growth": 2.0}], "chain_targets": [650.0], "electric_layers": 3})
 	_check(view.mechanic_beams.size() == 3 and not view.electric_arcs.is_empty(), "View deve agregar retorno, portal, espelho e corrente sem criar milhares de projeteis")
+	_check(view.projectile_trails.is_empty() and not view.sprite_vfx.is_empty(), "Tiro rejeitado deve sair do gameplay sem remover os impactos VFX aprovados")
 	view.play_event({"type": "electric_circuit", "targets": [500.0, 600.0, 700.0], "layers": 4})
 	_check(view.electric_arcs.size() >= 4 and view.electric_shocks.size() >= 3, "Circuito deve desenhar arcos multicamada e silhuetas em choque")
 	view.play_event({"type": "draft", "kind": "heroic"})
@@ -671,59 +691,58 @@ func _test_new_visual_feedback() -> void:
 	view.play_event({"type": "boss_convergence"})
 	view.play_event({"type": "boss_spawn", "x": 240.0})
 	_check(view.boss_signal_remaining > 0.0 and view.distortion_remaining > 0.0, "Chegada de chefe deve ativar sinal LCD, distorcao e pirotecnia")
+	view.play_event({"type": "shield_break", "x": 300.0})
+	view.play_event({"type": "orbital_strike", "x": 500.0, "radius": 120.0})
+	view.play_event({"type": "temporal_reversal"})
+	view.play_event({"type": "portal_open", "portal": {"x": 700.0}})
+	_check(view.sprite_vfx.size() >= 5 and view.sprite_vfx.size() <= view.MAX_SPRITE_VFX, "VFX animados devem reagir aos eventos sem ultrapassar o limite simultaneo")
 	view.free()
 
 func _test_shot_sound() -> void:
 	var sound = SoundManager.new()
 	root.add_child(sound)
-	_check(sound.shot_stream != null and sound.shot_stream.data.size() > 1000, "Som de disparo procedural deve ser gerado")
+	sound.review_policy = TestReviewPolicy.new()
+	_check(sound.streams.size() == 2 and sound.streams.has("audio_armor") and sound.streams.has("audio_execution"), "Somente as duas amostras aprovadas devem carregar no gameplay")
+	_check(not sound.streams.has("laser_large_1") and not sound.streams.has("creature_roar"), "Sons rejeitados do acervo nao podem permanecer ativos")
+	var layers_before := int(sound.layer_play_count)
 	sound.play_event({"type": "shot", "bullets": 12})
-	_check(sound.play_count == 1, "Evento de tiro deve acionar uma fonte de audio")
 	sound.play_event({"type": "shot", "bullets": 12})
-	_check(sound.play_count == 1, "Rajadas rapidas devem ser limitadas para proteger audio e CPU")
+	_check(sound.play_count == 2 and sound.layer_play_count == layers_before + 1, "Tiro deve reutilizar a amostra aprovada com limite de frequencia")
 	sound.free()
 
 func _test_audio_layers_and_danger() -> void:
 	var sound = SoundManager.new()
 	root.add_child(sound)
-	_check(sound.streams.size() >= 48 and sound.music_players.size() == 5, "Modulo de audio deve gerar SFX e cinco camadas musicais")
-	_check(sound.streams.has("plasma") and sound.streams.has("orbital") and sound.streams.has("temporal") and sound.streams.has("theme_shift"), "Poderes globais e troca de tema devem possuir sons dedicados")
-	_check(sound.streams.has("portal_open") and sound.streams.has("mirror_reflect") and sound.streams.has("return_volley") and sound.streams.has("electric_circuit") and sound.streams.has("card_heroic"), "Novas mecanicas devem possuir sons procedurais substituiveis")
-	_check(sound.streams.has("rank_up") and sound.streams.has("record_break") and sound.streams.has("boss_spawn") and sound.streams.has("boss_phase") and sound.streams.has("boss_defeated"), "Patentes, recorde e fases de chefes devem possuir sons dedicados")
-	_check(ResourceLoader.exists("res://assets/audio/voice/overdrive.wav") and ResourceLoader.exists("res://assets/audio/voice/chain_reaction.wav") and ResourceLoader.exists("res://assets/audio/voice/legendary.wav"), "Chamadas de voz devem existir como assets substituiveis")
+	sound.review_policy = TestReviewPolicy.new()
+	_check(sound.pools.size() == 3 and sound.queued_notes.is_empty(), "Audio aprovado deve usar pools e fila para cadencia audiovisual")
 	var layers_before := int(sound.layer_play_count)
 	sound.play_event({"type": "shield_break"})
 	sound.play_event({"type": "armor_break"})
 	sound.play_event({"type": "execution"})
-	_check(int(sound.layer_play_count) >= layers_before + 3, "Impacto, escudo, armadura e execucao devem ter sons distintos")
-	sound.play_event({"type": "overdrive"})
-	_check(sound.voice_player.stream != null, "Chamada OVERDRIVE deve carregar voz sintetizada")
+	_check(int(sound.layer_play_count) == layers_before + 3, "Escudo, armadura e execucao devem reutilizar somente as fontes aprovadas")
 	var power_layers_before := int(sound.layer_play_count)
 	sound.play_event({"type": "plasma_beam"})
+	sound._process(0.2)
 	sound.play_event({"type": "orbital_strike"})
-	sound.play_event({"type": "temporal_reversal"})
 	sound.play_event({"type": "theme_shift", "stage": 2})
-	_check(int(sound.layer_play_count) >= power_layers_before + 4, "Plasma, orbital, tempo e troca cromatica devem acionar camadas sonoras distintas")
+	sound._process(1.0)
+	_check(int(sound.layer_play_count) >= power_layers_before + 5, "Impactos grandes e troca cromatica devem criar camadas usando apenas fontes aprovadas")
 	var mechanics_layers_before := int(sound.layer_play_count)
 	sound.play_event({"type": "portal_open"})
 	sound.play_event({"type": "mirror_break"})
+	sound._process(0.2)
 	sound.play_event({"type": "electric_circuit", "targets": [300.0, 500.0, 700.0]})
 	sound.play_event({"type": "auto_upgrade"})
-	_check(int(sound.layer_play_count) >= mechanics_layers_before + 6, "Portal, espelho, circuito e upgrade automatico devem combinar camadas sonoras")
+	_check(int(sound.layer_play_count) >= mechanics_layers_before + 4, "Portal, espelho, circuito e confirmacao devem usar amostras aprovadas")
 	var boss_layers_before := int(sound.layer_play_count)
 	sound.play_event({"type": "rank_up", "index": 2})
 	sound.play_event({"type": "record_broken"})
-	sound.play_event({"type": "boss_convergence"})
-	sound.play_event({"type": "boss_spawn"})
+	sound._process(1.0)
 	sound.play_event({"type": "boss_phase", "phase": 2})
+	sound._process(0.2)
 	sound.play_event({"type": "boss_defeated"})
-	_check(int(sound.layer_play_count) >= boss_layers_before + 10, "Patente, recorde e ciclo completo de chefe devem empilhar graves, impactos e stingers")
-	var model = RunModel.new(catalog, 6000)
-	model.state = "combat"
-	model.enemies.clear()
-	model.enemies.append(_enemy(600, 900.0, 100.0, 0.0, false))
-	sound.update_from_model(model)
-	_check(bool(sound.danger_active), "Inimigo nos 15% finais deve ativar alerta de perigo")
+	sound._process(1.0)
+	_check(int(sound.layer_play_count) >= boss_layers_before + 10, "Patente, recorde e chefe devem tocar sequencias coloridas sem reativar sons rejeitados")
 	sound.free()
 
 func _test_difficulty_curve() -> void:
@@ -735,6 +754,41 @@ func _test_difficulty_curve() -> void:
 	_check(float(late.spawn_interval) < float(early.spawn_interval), "Quantidade deve crescer pela frequencia de spawn")
 	_check(float(late.speed) > float(early.speed) * 1.25, "Velocidade deve crescer perceptivelmente com os niveis")
 	_check(float(late.speed) <= float(early.speed) * 1.48 + 0.01, "Velocidade base deve manter teto antes dos arquetipos")
+
+func _test_validation_gallery() -> void:
+	var test_path := "user://validation_reviews_test.cfg"
+	var absolute_path := ProjectSettings.globalize_path(test_path)
+	if FileAccess.file_exists(test_path):
+		DirAccess.remove_absolute(absolute_path)
+	var gallery = ValidationGallery.new()
+	gallery.review_path = test_path
+	root.add_child(gallery)
+	_check(gallery.entries.size() == 47, "Galeria deve catalogar audio atual, VFX, tiros, inimigos e cenarios")
+	_check(gallery.entries.filter(func(entry: Dictionary) -> bool: return str(entry.category) == "Áudio").size() == 12, "Galeria deve mostrar somente as fontes aprovadas e as novas variacoes")
+	_check(gallery.entries.filter(func(entry: Dictionary) -> bool: return str(entry.category) == "VFX").size() == 13, "Galeria deve separar os efeitos visuais")
+	_check(gallery.entries.filter(func(entry: Dictionary) -> bool: return str(entry.category) == "Tiros").size() == 3, "Galeria deve explicar as formas de tiro")
+	_check(gallery.entries.filter(func(entry: Dictionary) -> bool: return str(entry.category) == "Inimigos").size() == 14, "Galeria deve mostrar os quatorze modelos de inimigos")
+	_check(gallery.entries.filter(func(entry: Dictionary) -> bool: return str(entry.category) == "Cenários").size() == 5, "Galeria deve mostrar os cinco temas de cenario")
+	_check(gallery.entries.filter(func(entry: Dictionary) -> bool: return not str(entry.get("image", "")).is_empty()).all(func(entry: Dictionary) -> bool: return ResourceLoader.exists(str(entry.image))), "Imagens de inimigos e cenarios devem existir")
+	gallery.set_review("audio_variant_shot", gallery.STATUS_APPROVED)
+	gallery.set_review("vfx_explosion", gallery.STATUS_REJECTED)
+	_check(gallery.get_review("audio_variant_shot") == gallery.STATUS_APPROVED and gallery.get_review("vfx_explosion") == gallery.STATUS_REJECTED, "Galeria deve registrar aprovacao e rejeicao")
+	gallery.category_filter.select(2)
+	gallery.status_filter.select(0)
+	gallery._refresh_list()
+	_check(gallery.visible_entries.size() == 13, "Filtro de categoria deve mostrar apenas VFX")
+	gallery.category_filter.select(0)
+	gallery.status_filter.select(1)
+	gallery._refresh_list()
+	_check(gallery.visible_entries.size() == 1 and str(gallery.visible_entries[0].id) == "audio_variant_shot", "Filtro de situacao deve mostrar apenas aprovados")
+	gallery.free()
+	var reloaded = ValidationGallery.new()
+	reloaded.review_path = test_path
+	root.add_child(reloaded)
+	_check(reloaded.get_review("audio_variant_shot") == reloaded.STATUS_APPROVED and reloaded.get_review("vfx_explosion") == reloaded.STATUS_REJECTED, "Validacoes devem persistir apos reabrir")
+	reloaded.free()
+	if FileAccess.file_exists(test_path):
+		DirAccess.remove_absolute(absolute_path)
 
 func _enemy(id_value: int, x_value: float, hp_value: float, defense_value: float, elite_value: bool) -> Dictionary:
 	return {
